@@ -193,14 +193,23 @@ jobs:
   docker:
     needs: build
     # The desktop targets are non-blocking by design; their failures must
-    # not gate the tenant image under any result-propagation semantics.
-    if: ${{ !cancelled() }}
+    # not gate the tenant image. GitHub cancels dependents of failed
+    # continue-on-error needs even under !cancelled() gates, so the gate
+    # is always() plus an internal skip if the linux builds themselves
+    # failed.
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
       packages: write
     steps:
+      - name: Gate - linux tenant builds must have succeeded
+        run: |
+          FAILED=$(gh run view ${{ github.run_id }} --json jobs --jq '[.jobs[] | select(.name | test("linux|musl")) | select(.conclusion == "failure")] | length')
+          if [ "$FAILED" != "0" ]; then echo "linux tenant builds failed - skipping docker publish"; exit 1; fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
