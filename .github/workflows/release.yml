@@ -241,7 +241,8 @@ jobs:
       - name: Move cache
         run: rm -rf /tmp/.buildx-cache && mv /tmp/.buildx-cache-new /tmp/.buildx-cache 2>/dev/null || true
 
-  Sign Container Image:
+  sign:
+    name: Sign Container Image
     needs: docker
     if: success()
     runs-on: ubuntu-latest
