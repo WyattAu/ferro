@@ -16,9 +16,10 @@ jobs:
   verify:
     name: Verify CI Passes on Main
     runs-on: ubuntu-latest
-    # 240 attempts x 90s = ~6h; the timeout must exceed the loop (CI matrix
-    # takes 2-3h) or the gate dies mid-poll.
-    timeout-minutes: 400
+    # GitHub caps timeout-minutes at 360 — 350 leaves headroom while
+    # covering the loop below (225 attempts x 90s = ~5.6h; the CI matrix
+    # takes 2-3h).
+    timeout-minutes: 350
     permissions:
       contents: read
     steps:
@@ -32,7 +33,7 @@ jobs:
           echo "Waiting for core CI checks on the tagged commit (${{ github.sha }})..."
           # 240 attempts x 90s = ~6h of polling — the full CI matrix
           # (clippy cold, integration, windows/macOS) takes 2-3h.
-          for i in $(seq 1 240); do
+          for i in $(seq 1 225); do
             STATUS=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs?per_page=100" --jq '[.check_runs[] | select(.name == "Clippy" or .name == "Rustfmt" or .name == "MSRV (1.92)" or .name == "Test" or .name == "Security Audit")] | (length == 5) and all(.status == "completed" and .conclusion == "success")')
             if [ "$STATUS" = "true" ]; then
               echo "All core CI checks on main are passing. Proceeding with release."
@@ -137,7 +138,12 @@ jobs:
           kill $KILLER_PID 2>/dev/null || true
           kill $SERVER_PID 2>/dev/null || true
           echo "---- foreground re-run (crash diagnosis, 30s cap) ----"
-          timeout 30 "$BINARY" --host 127.0.0.1 --port 9877 --data-dir /tmp/ferro-smoke2 2>&1 | head -40 || true
+          # No GNU timeout on macOS runners — portable watchdog (same
+          # pattern as the smoke launch above).
+          "$BINARY" --host 127.0.0.1 --port 9877 --data-dir /tmp/ferro-smoke2 > /tmp/smoke-fg.log 2>&1 &
+          FG_PID=$!; ( sleep 30 && kill $FG_PID 2>/dev/null ) & FG_KILLER=$!
+          sleep 8; kill $FG_KILLER 2>/dev/null || true; kill $FG_PID 2>/dev/null || true
+          head -40 /tmp/smoke-fg.log || true
           echo "---- foreground re-run done ----"
           exit 1
       - name: Cleanup smoke test server
