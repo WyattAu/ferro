@@ -16,7 +16,9 @@ jobs:
   verify:
     name: Verify CI Passes on Main
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    # 240 attempts x 90s = ~6h; the timeout must exceed the loop (CI matrix
+    # takes 2-3h) or the gate dies mid-poll.
+    timeout-minutes: 400
     permissions:
       contents: read
     steps:
