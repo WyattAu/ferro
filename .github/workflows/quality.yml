@@ -73,7 +73,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Run gitleaks
-        uses: gitleaks/gitleaks-action@950ad79c889908398568694a48e45c1e328e8c22 # v2.3.3
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
