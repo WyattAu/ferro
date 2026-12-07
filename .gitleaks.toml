@@ -1,0 +1,35 @@
+# gitleaks configuration. Default rules stay active; the allowlists below are
+# path-scoped and rationale-documented. Every allowlisted match is a placeholder
+# (e.g. admin:TestPass123!, changeme, RFC 6455 sample keys) in test fixtures,
+# doc examples, or spec research notes — never a deployable credential.
+# Real deployments inject secrets via env/k8s secrets; see
+# deploy/kubernetes/base/secret.yaml ("Generate with: openssl rand -hex 32").
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "k6 load-test scripts: env-var fallback credentials for local-only test servers (admin:TestPass123!)"
+paths = [
+  '''^load-test/.*\.js$''',
+  '''^benchmarks/k6/.*\.js$''',
+]
+
+[[allowlists]]
+description = "documentation and spec examples: curl snippets with placeholder auth (admin:your-password, admin:PASSWORD, sample tokens) and spec-quoted identifiers"
+paths = [
+  '''^docs/''',
+  '''^\.specs/''',
+]
+
+[[allowlists]]
+description = "k8s secret template: literal placeholder defaults (Y2hhbmdlbWU= = changeme, change-me-in-production); production values are generated per the in-file openssl comment"
+paths = [
+  '''^deploy/kubernetes/base/secret\.yaml$''',
+]
+
+[[allowlists]]
+description = "server integration-test fixtures: RFC 6455 sample WebSocket accept key (dGhlIHNhbXBsZSBub25jZQ==)"
+paths = [
+  '''^crates/server/tests/collab_integration\.rs$''',
+]

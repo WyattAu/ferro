@@ -907,7 +907,7 @@ mod tests {
             permission: ApiKeyPermission::Read,
             created_at: Utc::now(),
             expires_at: None,
-            raw_key: "ferro_secretkey12345".into(),
+            raw_key: "ferro_secretkey12345".into(), // gitleaks:allow — test fixture, asserted zeroized below
         };
         resp.zeroize();
         assert!(resp.raw_key.is_empty());
