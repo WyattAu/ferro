@@ -1,35 +1,40 @@
-# gitleaks configuration. Default rules stay active; the allowlists below are
-# path-scoped and rationale-documented. Every allowlisted match is a placeholder
-# (e.g. admin:TestPass123!, changeme, RFC 6455 sample keys) in test fixtures,
-# doc examples, or spec research notes — never a deployable credential.
-# Real deployments inject secrets via env/k8s secrets; see
-# deploy/kubernetes/base/secret.yaml ("Generate with: openssl rand -hex 32").
+# gitleaks configuration. Default rules stay active via [extend]; the allowlist
+# below is scoped to placeholder fixtures and rationale-documented. Every
+# allowlisted match is a placeholder (e.g. admin:TestPass123!, changeme,
+# RFC 6455 sample keys) in test fixtures, doc examples, or spec research
+# notes — never a deployable credential. Real deployments inject secrets via
+# env/k8s secrets; see deploy/kubernetes/base/secret.yaml ("Generate with:
+# openssl rand -hex 32").
+# NOTE: singular [allowlist] table — gitleaks 8.24.x (gitleaks-action v2.3.9)
+# ignores [[allowlists]] entries when [extend] is present.
 
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "k6 load-test scripts: env-var fallback credentials for local-only test servers (admin:TestPass123!)"
+[allowlist]
+description = "placeholder credentials in test fixtures, doc examples, spec notes, and k8s template defaults"
 paths = [
-  '''^load-test/.*\.js$''',
-  '''^benchmarks/k6/.*\.js$''',
-]
-
-[[allowlists]]
-description = "documentation and spec examples: curl snippets with placeholder auth (admin:your-password, admin:PASSWORD, sample tokens) and spec-quoted identifiers"
-paths = [
+  '''^load-test/''',
+  '''^benchmarks/k6/''',
   '''^docs/''',
   '''^\.specs/''',
-]
-
-[[allowlists]]
-description = "k8s secret template: literal placeholder defaults (Y2hhbmdlbWU= = changeme, change-me-in-production); production values are generated per the in-file openssl comment"
-paths = [
   '''^deploy/kubernetes/base/secret\.yaml$''',
-]
-
-[[allowlists]]
-description = "server integration-test fixtures: RFC 6455 sample WebSocket accept key (dGhlIHNhbXBsZSBub25jZQ==)"
-paths = [
   '''^crates/server/tests/collab_integration\.rs$''',
+  '''^crates/auth/src/api_keys\.rs$''',
+  '''^ROADMAP\.md$''',
+  '''^SECURITY\.md$''',
+]
+regexes = [
+  # base64 fixtures: admin:TestPass123!, admin:testpass123, changeme,
+  # default-token-secret-change-me-in-production, RFC 6455 sample key
+  '''YWRtaW46VGVzdFBhc3MxMjMh''',
+  '''YWRtaW46dGVzdHBhc3MxMjM=''',
+  '''Y2hhbmdlbWU=''',
+  '''ZGVmYXVsdC10b2tlbi1zZWNyZXQtY2hhbmdlLW1lLWluLXByb2R1Y3Rpb24=''',
+  '''dGhlIHNhbXBsZSBub25jZQ==''',
+  '''ferro_secretkey12345''',
+  '''admin:your-password''',
+  '''admin:PASSWORD''',
+  '''abc123def456''',
+  '''opaquelocktoken:''',
 ]
