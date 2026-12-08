@@ -47,6 +47,7 @@ jobs:
             -p ferro-dav \
             -p ferro-circuit-breaker
         env:
+          RUSTUP_TOOLCHAIN: nightly
           ASAN_OPTIONS: detect_leaks=1:detect_stack_use_after_return=1
 
   thread-sanitizer:
@@ -77,6 +78,7 @@ jobs:
             -p ferro-server-collaboration \
             -p ferro-server-infra
         env:
+          RUSTUP_TOOLCHAIN: nightly
           TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
 
   miri:
@@ -96,11 +98,11 @@ jobs:
           components: miri
       - name: Run MIRI on unsafe crates
         run: |
-          cargo +nightly miri test -p ferro-client -- -Zmiri-disable-isolation
-          cargo +nightly miri test -p ferro-health -- -Zmiri-disable-isolation
-          cargo +nightly miri test -p ferro-mount-nfs -- -Zmiri-disable-isolation
-          cargo +nightly miri test -p ferro-fuse -- -Zmiri-disable-isolation
-          cargo +nightly miri test -p ferro-server -- -Zmiri-disable-isolation
-          cargo +nightly miri test -p ferro-desktop -- -Zmiri-disable-isolation
+          cargo +nightly miri test -p ferro-client
+          cargo +nightly miri test -p ferro-health
+          cargo +nightly miri test -p ferro-mount-nfs
+          cargo +nightly miri test -p ferro-fuse
+          cargo +nightly miri test -p ferro-server
+          cargo +nightly miri test -p ferro-desktop
         env:
           MIRIFLAGS: "-Zmiri-disable-isolation"
