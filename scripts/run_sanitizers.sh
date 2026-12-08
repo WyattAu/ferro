@@ -12,6 +12,11 @@ cargo test -Zbuild-std --target x86_64-unknown-linux-gnu \
   -p ferro-common -p ferro-core -p ferro-auth
 
 echo "Running ThreadSanitizer..."
+# FERRO_SANITIZER lets cross-process e2e tests (which spawn their own,
+# also-instrumented server binary) opt out: their fixed startup budget is
+# sized for a normal build, and TSan's slowdown makes the health-check
+# time out. In-process tests are what the sanitizer run is validating.
+FERRO_SANITIZER=1 \
 RUSTFLAGS="-Z sanitizer=thread" \
 RUSTDOCFLAGS="-Z sanitizer=thread" \
 cargo test -Zbuild-std --target x86_64-unknown-linux-gnu \

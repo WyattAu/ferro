@@ -288,6 +288,13 @@ async fn webdav_operations(port: u16) {
 
 #[tokio::test]
 async fn test_real_server_e2e() {
+    // Under sanitizers the spawned server binary is itself instrumented and
+    // its startup blows the fixed health-check budget (TSan run, 2026-12-08).
+    // The sanitizer run validates ferro-server's own code in-process; this
+    // cross-process WebDAV e2e is covered by the normal CI integration run.
+    if std::env::var_os("FERRO_SANITIZER").is_some() {
+        return;
+    }
     let port = find_free_port();
     let mut server = spawn_server(port);
 

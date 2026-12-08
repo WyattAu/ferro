@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# `tee target/bench-*.txt` needs the directory to exist before the first
+# benchmark; a cold runner has no target/ yet and pipefail turns the failed
+# tee into a job failure.
+mkdir -p target
+
 echo "=== Ferro Performance Benchmark ==="
 echo ""
 
