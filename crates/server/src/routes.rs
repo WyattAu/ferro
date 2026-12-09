@@ -48,6 +48,7 @@ use crate::plugin_marketplace_api;
 use crate::plugin_permissions;
 use crate::policies;
 use crate::presigned;
+use crate::profiler;
 use crate::prometheus_metrics;
 use crate::push_notifications;
 use crate::qr_sharing;
@@ -1359,6 +1360,19 @@ pub fn build_router_with_static(
             let storage_ops = storage_op_counts.clone();
             let sum = duration_sum_ms.clone();
             request_logging::observability_middleware(counter, buckets, sum, statuses, Some(storage_ops), req, next)
+        }))
+        // Handler-dispatch latency capture (audit 2026-12-09): one
+        // wait-free sample per dispatched request into the process-wide
+        // percentile-kit window (crates/server/src/profiler.rs), gated
+        // against percentile-budgets.toml by
+        // tests/dispatch_latency_budget.rs. Same span as the
+        // observability metrics above: full dispatch, outer to the
+        // panic/security-headers boundary.
+        .layer(axum::middleware::from_fn(|req: Request<Body>, next: Next| async move {
+            let started = std::time::Instant::now();
+            let response = next.run(req).await;
+            profiler::record_dispatch_latency(started.elapsed());
+            response
         }))
         .layer(axum::middleware::from_fn(
             security_headers::security_and_panic_middleware,

@@ -158,6 +158,64 @@ impl Drop for ProfileGuard<'_> {
     }
 }
 
+/// Process-wide handler-dispatch latency window (audit 2026-12-09).
+///
+/// One wait-free sample per dispatched request, in **milliseconds**,
+/// captured by the dispatch middleware in `routes.rs`. Read back as
+/// P50/P99/P99.9 by the committed-budget gate
+/// (`percentile-budgets.toml` / `tests/dispatch_latency_budget.rs`) —
+/// the budget-gated tail proof the opt-in [`Profiler`] above cannot
+/// give (it is off by default and its `record` takes a mutex).
+/// `PercentileTracker::new` allocates, so the window lives behind a
+/// `OnceLock`; `record` never blocks or allocates.
+static DISPATCH_LATENCY: std::sync::OnceLock<percentile_kit::PercentileTracker<16_384>> = std::sync::OnceLock::new();
+
+/// The handler-dispatch latency window (records on the hot path are
+/// wait-free; quantile reads serialize only with each other).
+pub fn dispatch_latency() -> &'static percentile_kit::PercentileTracker<16_384> {
+    DISPATCH_LATENCY.get_or_init(percentile_kit::PercentileTracker::new)
+}
+
+/// Record one handler-dispatch latency sample (milliseconds).
+pub fn record_dispatch_latency(elapsed: Duration) {
+    dispatch_latency().record(elapsed.as_secs_f64() * 1000.0);
+}
+
+/// The dispatch-latency window as a standards-README markdown row
+/// (`P50/P99/P99.9/Max`, ms).
+pub fn dispatch_latency_report() -> String {
+    dispatch_latency().render_markdown("ms")
+}
+
+#[cfg(test)]
+mod dispatch_latency_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::{dispatch_latency, dispatch_latency_report, record_dispatch_latency};
+
+    /// The dispatch window wiring (audit 2026-12-09): `record` appends
+    /// (the wait-free call the routes.rs middleware makes), quantiles
+    /// read back, and the report renders the ms-labelled markdown row
+    /// the budget gate greps for. Process-global by design — this test
+    /// only asserts monotone growth and rendering, never exact values.
+    #[test]
+    fn dispatch_window_records_and_renders() {
+        let before = dispatch_latency().count();
+        record_dispatch_latency(std::time::Duration::from_micros(1_250));
+        let after = dispatch_latency().count();
+        assert!(after > before, "record must append to the window");
+        assert!(
+            dispatch_latency().quantile(0.5).is_some(),
+            "window must have readable samples"
+        );
+        let report = dispatch_latency_report();
+        assert!(
+            report.contains("| P50 (ms) | P99 (ms) | P99.9 (ms) | Max (ms) | N |"),
+            "unexpected report: {report}"
+        );
+    }
+}
+
 /// Macro for profiling a code block with a profiler reference.
 ///
 /// # Example

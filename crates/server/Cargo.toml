@@ -123,6 +123,10 @@ ferro-server-fips = { path = "../server-fips" }
 zeroize = { workspace = true, features = ["derive"] }
 qrcode = "0.14"
 mimalloc = "0.1.52"
+# Lock-free handler-dispatch latency capture (audit 2026-12-09): P50/
+# P99/P99.9 read back by the committed percentile-budgets.toml gate;
+# the mutex-based Profiler below stays for opt-in per-call profiling.
+percentile-kit = { version = "0.1", default-features = false, features = ["tracker"] }
 
 [dev-dependencies]
 http-body-util = "0.1"
@@ -132,6 +136,12 @@ tokio-tungstenite = "0.24"
 criterion = { version = "0.8", features = ["async_tokio"] }
 proptest = "1"
 ferro-event-bus = { path = "../event-bus" }
+# Budget-file parsing for tests/dispatch_latency_budget.rs (audit
+# 2026-12-09): feature-unification adds `report` on top of the lib's
+# tracker-only dependency. TOML parsing uses the crate's existing
+# `toml` dependency — a second version here collides on the extern
+# name in test builds.
+percentile-kit = { version = "0.1", default-features = false, features = ["report"] }
 
 [[bench]]
 name = "throughput"

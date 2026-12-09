@@ -1,0 +1,25 @@
+# Committed latency budgets for the HTTP handler-dispatch path (audit
+# 2026-12-09). Observed by the lock-free percentile-kit window in
+# crates/server/src/profiler.rs (one sample per dispatched request,
+# milliseconds) and gated by
+# crates/server/tests/dispatch_latency_budget.rs, which drives
+# in-process router requests over the full middleware stack and fails
+# when any gated percentile exceeds its ceiling + allowance.
+#
+# These are in-process guardrails: the gate runs on whatever machine
+# runs `cargo test`, so the ceilings are deliberately generous — they
+# catch order-of-magnitude regressions in the dispatch path (middleware
+# blowups, sync-in-async stalls), not runner noise. Profiling detail
+# remains with the opt-in Profiler and the criterion benches; this file
+# is the always-on budget gate.
+#
+# Schema (deny_unknown_fields): `metric` names the measured path;
+# `p50`/`p99`/`p999` are optional ceiling budgets in milliseconds;
+# `max_regression_pct` is the allowed excess in percent.
+
+[[budget]]
+metric = "server/handler_dispatch"
+p50 = 10.0
+p99 = 50.0
+p999 = 250.0
+max_regression_pct = 10.0
