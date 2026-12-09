@@ -392,6 +392,7 @@ async fn memory_probe_runs() {
 }
 
 #[tokio::test]
+#[cfg_attr(miri, ignore)] // statvfs is a foreign function miri cannot emulate
 async fn disk_space_probe_runs() {
     let probe = DiskSpaceProbe::new("/tmp", 1);
     let result = probe.check().await;

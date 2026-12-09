@@ -79,6 +79,7 @@ jobs:
             -p ferro-server-infra
         env:
           RUSTUP_TOOLCHAIN: nightly
+          FERRO_SANITIZER: "1"
           TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
 
   miri:
