@@ -8873,9 +8873,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "percentile-kit"
-version = "0.1.1"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9590f40b4da883fd7b0717a5191ac31be50eaf506f01b3eab87b6b6a6f2bbb68"
+checksum = "21a5cb2265aa3b1f294e67a225f73b91305ba4c7acb4599e4269634aeaa015f3"
 dependencies = [
  "serde",
  "serde_json",

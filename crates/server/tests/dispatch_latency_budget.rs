@@ -10,38 +10,22 @@
 use axum::body::Body;
 use axum::http::Request;
 use ferro_server::{AppState, build_router};
+use percentile_kit::Budget;
 use percentile_kit::PercentileTracker;
 use serde::Deserialize;
 use tower::ServiceExt;
 
-/// One committed dispatch budget (percentile-budgets.toml). Local
-/// schema — unlike kestrel's criterion-output gate, the observed values
-/// here come from the runtime tracker, so P99.9 is first-class.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct DispatchBudget {
-    /// Measured path (informational; matched by the dispatch window).
-    metric: String,
-    /// Ceiling for the median, milliseconds.
-    p50: Option<f64>,
-    /// Ceiling for P99, milliseconds.
-    p99: Option<f64>,
-    /// Ceiling for P99.9, milliseconds.
-    p999: Option<f64>,
-    /// Allowed excess over any gated ceiling, in percent.
-    max_regression_pct: f64,
-}
-
+/// Committed dispatch budgets (percentile-budgets.toml), parsed into
+/// percentile-kit's native `Budget` schema (1.1 added `p999`): unlike
+/// kestrel's criterion-output gate, the observed values here come from
+/// the runtime tracker, so P99.9 is first-class.
 #[derive(Debug, Deserialize)]
 struct BudgetsFile {
-    budget: Vec<DispatchBudget>,
+    budget: Vec<Budget>,
 }
 
 /// Gated tiers: (name, budget field, tracker read).
-fn gated_tiers(
-    budget: &DispatchBudget,
-    tracker: &PercentileTracker<16_384>,
-) -> Vec<(&'static str, Option<f64>, Option<f64>)> {
+fn gated_tiers(budget: &Budget, tracker: &PercentileTracker<16_384>) -> Vec<(&'static str, Option<f64>, Option<f64>)> {
     vec![
         ("p50", budget.p50, tracker.p50()),
         ("p99", budget.p99, tracker.p99()),
@@ -150,11 +134,12 @@ fn tier_gate_math_fails_on_breach() {
     for i in 0..1_000u64 {
         tracker.record((10 + i % 5) as f64);
     }
-    let budget = DispatchBudget {
+    let budget = Budget {
         metric: "probe".into(),
         p50: Some(5.0),
         p99: None,
         p999: None,
+        p9999: None,
         max_regression_pct: 10.0,
     };
     let (_, ceiling, observed) = gated_tiers(&budget, &tracker)
@@ -165,11 +150,12 @@ fn tier_gate_math_fails_on_breach() {
     let limit = ceiling.expect("p50 budgeted") * 1.10;
     assert!(observed > limit, "probe setup must breach: {observed} vs {limit}");
 
-    let generous = DispatchBudget {
+    let generous = Budget {
         metric: "probe".into(),
         p50: Some(3_600.0),
         p99: None,
         p999: None,
+        p9999: None,
         max_regression_pct: 10.0,
     };
     let (_, ceiling, observed) = gated_tiers(&generous, &tracker)
