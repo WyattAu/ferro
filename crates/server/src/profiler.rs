@@ -210,7 +210,7 @@ mod dispatch_latency_tests {
         );
         let report = dispatch_latency_report();
         assert!(
-            report.contains("| P50 (ms) | P99 (ms) | P99.9 (ms) | Max (ms) | N |"),
+            report.contains("| P50 (ms) | P99 (ms) | P99.9 (ms) | P99.99 (ms) | Max (ms) | N |"),
             "unexpected report: {report}"
         );
     }
