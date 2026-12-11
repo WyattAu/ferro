@@ -27,10 +27,7 @@ sha2 = "0.11"
 hex = "0.4"
 rand = "0.9"
 url = "2"
-base64 = "0.22"
 pdf = "0.9"
-tokio-util = { version = "0.7", features = ["rt"] }
-utoipa = { version = "5", features = ["axum_extras"] }
 zeroize = { workspace = true, features = ["derive"] }
 
 [dev-dependencies]

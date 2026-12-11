@@ -48,7 +48,6 @@ libc = "0.2"
 thiserror = "2"
 uuid = { version = "1", features = ["v4"] }
 clap = { version = "4", features = ["derive", "env"] }
-clap_complete = "4"
 dashmap = "6"
 anyhow = "1"
 toml = "0.8"
@@ -58,7 +57,6 @@ async-trait = "0.1"
 tempfile = "3"
 rand = "0.9"
 sha2 = "0.11"
-image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
 hmac = "0.13"
 subtle = "2"
 hex = "0.4"
@@ -66,16 +64,12 @@ object_store = "0.11"
 futures = "0.3"
 http-body-util = "0.1"
 tokio-util = { version = "0.7", features = ["io", "rt"] }
-url = "2"
 sqlx = { version = "0.8.1", features = ["runtime-tokio", "chrono"], optional = true }
 redis = { version = "0.27", features = ["tokio-comp", "connection-manager"], optional = true }
 ldap3 = { version = "0.12", optional = true }
-pdf = "0.9"
 rusqlite = { version = "0.32", features = ["bundled", "trace"] }
 utoipa = { version = "5", features = ["axum_extras"] }
 utoipa-swagger-ui = { version = "8", features = ["axum", "vendored"] }
-mailkit = { workspace = true, features = ["smtp"] }
-lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "tokio1-rustls", "builder", "tokio1", "aws-lc-rs", "webpki-roots"] }
 opentelemetry = { version = "0.29", optional = true }
 opentelemetry-otlp = { version = "0.29", optional = true, features = ["grpc-tonic", "trace"] }
 opentelemetry_sdk = { version = "0.29", optional = true, features = ["rt-tokio", "rt-tokio-current-thread"] }
@@ -114,7 +108,6 @@ ferro-server-infra = { path = "../server-infra" }
 ferro-server-config = { path = "../server-config" }
 ferro-server-state = { path = "../server-state" }
 ferro-server-health = { path = "../server-health" }
-healthkit = "1.2"
 ferro-server-sync-handlers = { path = "../server-sync-handlers" }
 ferro-server-federation = { path = "../server-federation" }
 ferro-server-routes = { path = "../server-routes" }

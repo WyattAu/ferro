@@ -12,4 +12,3 @@ publish = false
 webhookkit = "2.2"
 axum = { workspace = true }
 ferro-server-activitypub = { path = "../server-activitypub" }
-serde_json = { workspace = true }

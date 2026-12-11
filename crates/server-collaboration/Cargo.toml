@@ -10,7 +10,6 @@ publish = false
 
 [dependencies]
 common = { package = "ferro-common", path = "../common", features = ["db"] }
-ferro-server-security = { path = "../server-security" }
 ferro-server-security-middleware = { path = "../server-security-middleware" }
 crdts-kit = { version = "0.1", features = ["serde"] }
 axum = { workspace = true, features = ["ws"] }

@@ -18,7 +18,6 @@ webhookkit = "2.2"
 common = { package = "ferro-common", path = "../common" }
 breaker = { workspace = true }
 ferro-server-activitypub = { path = "../server-activitypub" }
-ferro-server-security = { path = "../server-security" }
 ferro-server-security-middleware = { path = "../server-security-middleware" }
 ferro-server-api-core = { path = "../server-api-core" }
 ferro-server-sharing = { path = "../server-sharing", optional = true }
@@ -27,7 +26,6 @@ serde = { workspace = true }
 serde_json = "1"
 tokio = { workspace = true }
 tracing = "0.1"
-rusqlite = { version = "0.32", features = ["bundled"] }
 uuid = { version = "1", features = ["v4"] }
 chrono = { version = "0.4", features = ["serde"] }
 dashmap = "6"

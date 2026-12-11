@@ -97,7 +97,6 @@ open = { version = "5", optional = true }
 common = { package = "ferro-common", path = "../common", features = ["http"] }
 keyring = "4.2.0"
 oauth-toolkit = "0.2.1"
-percent-encoding = "2.3.2"
 mimalloc = "0.1.52"
 rayon = "1.12.0"
 hostname = "0.4.2"
@@ -110,3 +109,8 @@ objc = "0.2"
 
 [build-dependencies]
 tauri-build = { version = "2", optional = true }
+
+[package.metadata.cargo-machete]
+# Feature-gated: the `screenshot` feature enables them via dep:, and the
+# screenshot module reaches them through gtk re-exports, not direct paths.
+ignored = ["glib", "cairo-rs"]

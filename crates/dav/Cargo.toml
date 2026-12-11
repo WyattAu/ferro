@@ -34,7 +34,6 @@ quick-xml = { version = "0.41", features = ["serialize"] }
 rusqlite = { version = "0.32", features = ["bundled"], optional = true }
 common = { package = "ferro-common", path = "../common", features = ["simd"] }
 hashbrown = { workspace = true, features = ["serde"] }
-ahash = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
