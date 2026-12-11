@@ -49,7 +49,33 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Run load tests
-        uses: grafana/k6-action@e4714b734f2b0afaabeb7b4a69142745548ab9ec # v0.3.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
         with:
-          filename: benchmarks/k6/load_test.js
+          toolchain: stable
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev protobuf-compiler
+      - uses: Swatinem/rust-cache@23869a5bd66c73db3c0ac40331f3206eb23791dc # v2.9.1
+      - name: Build server
+        run: cargo build --release --locked -p ferro-server
+      - name: Install k6
+        run: |
+          curl -fsSL https://github.com/grafana/k6/releases/download/v0.57.0/k6-v0.57.0-linux-amd64.tar.gz | tar xz
+          sudo install k6-v0.57.0-linux-amd64/k6 /usr/local/bin/k6
+      - name: Start server
+        run: |
+          mkdir -p "$RUNNER_TEMP/ferro-data"
+          nohup ./target/release/ferro-server --host 127.0.0.1 --port 9999 \
+            --data-dir "$RUNNER_TEMP/ferro-data" --allow-open-authz \
+            > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:9999/healthz > /dev/null; then
+              echo "Server ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ERROR: server did not become ready"
+          cat "$RUNNER_TEMP/server.log"
+          exit 1
+      - name: Run load tests
+        run: k6 run -e FERRO_URL=http://127.0.0.1:9999 benchmarks/k6/rest-load.js
