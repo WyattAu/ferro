@@ -264,7 +264,10 @@ pub async fn build_state(cli: &Cli) -> anyhow::Result<AppState> {
 
     // Configure Cedar — deny-all default unless a policy file provides rules
     // or --cedar-auto generates the locked-down policy set.
-    let state = if cli.cedar_auto {
+    let state = if cli.allow_open_authz {
+        info!("Cedar authorization disabled (--allow-open-authz)");
+        state
+    } else if cli.cedar_auto {
         let admin_sub = cli
             .admin_sub
             .clone()
