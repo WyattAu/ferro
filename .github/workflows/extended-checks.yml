@@ -26,11 +26,17 @@ jobs:
         run: docker build -t ferro:e2e .
       - name: Start server from Docker image
         run: |
+          # E2E runs without auth, but Cedar defaults to deny-all when no
+          # policy is loaded; give it an explicit permit-all policy.
+          echo 'permit(principal, action, resource);' > "$RUNNER_TEMP/allow-all.cedar"
           docker run -d --name ferro-e2e \
             -p 8080:8080 \
+            --tmpfs /data:rw,mode=1777 \
+            -v "$RUNNER_TEMP/allow-all.cedar:/allow-all.cedar:ro" \
             ferro:e2e \
             --cors-allowed-origins "*" \
-            --static-dir /app/ui
+            --static-dir /ui \
+            --cedar-policy-file /allow-all.cedar
           # Wait for server to be ready
           for i in $(seq 1 60); do
             if curl -sf http://localhost:8080/.well-known/ferro > /dev/null 2>&1; then
