@@ -79,6 +79,7 @@ cargo deny check advisories
 | TD-003 | Maintainability | Duplicate webhook config types | crates/webhook, crates/server-api-core, crates/server-automation | P2 | 2026-07-12 | Open |
 | TD-004 | Security | Missing zeroize on secret types | Multiple crates | P0 | 2026-07-12 | Open |
 | TD-005 | Maintainability | SMB password in mount_options string | crates/mount-nfs/src/smb.rs | P1 | 2026-07-12 | Open |
+| TD-035 | Maintainability | Workspace line coverage is 51.1% against the 85% gate in Extended Checks: WASM UI crates dominate the denominator (web 18.3k lines @ 5.5%, admin 2.7k @ 6.5%, ferro-ui 1.8k @ 0%, migrate 2.4k @ 0%), and the backend crates average ~63% even without them. Closing the gap is a sustained test-writing effort; the gate must not be lowered. | .github/workflows/extended-checks.yml (cargo llvm-cov) | P1 | 2026-12-11 | Open (owner: @WyattAu, review 2027-01-31) |
 
 ---
 
