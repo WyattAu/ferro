@@ -80,7 +80,9 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: nightly
           FERRO_SANITIZER: "1"
-          TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+          # .github/tsan.supp only suppresses races wholly inside third-party
+          # libraries (OpenSSL's lazy provider tables); never Ferro frames.
+          TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1:suppressions=${{ github.workspace }}/.github/tsan.supp
 
   miri:
     name: MIRI Memory Safety
