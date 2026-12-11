@@ -86,7 +86,7 @@ for (const vp of viewports) {
       console.log(`[${vp.name}] File browser: ${fileElems.total} elements`);
 
       // 4. Create a test folder to have some content
-      const newFolderBtn = page.locator('button:has-text("New Folder"), button:has-text("New"), [title*="folder"], [aria-label*="folder"]').first();
+      const newFolderBtn = page.getByRole("button", { name: /new folder/i }).first();
       if (await newFolderBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
         await newFolderBtn.click();
         await page.waitForTimeout(1000);
