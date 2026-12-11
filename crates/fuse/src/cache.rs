@@ -181,7 +181,8 @@ pub struct CacheStats {
     pub total_bytes: i64,
 }
 
-#[cfg(test)]
+// rusqlite calls into the sqlite3 C library, which miri cannot emulate.
+#[cfg(all(test, not(miri)))]
 mod tests {
     use super::*;
     use tempfile::tempdir;
