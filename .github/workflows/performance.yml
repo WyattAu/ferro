@@ -64,8 +64,12 @@ jobs:
       - name: Start server
         run: |
           mkdir -p "$RUNNER_TEMP/ferro-data"
+          # Default limiter (10k burst / 166 per s) rejects ~half of the k6
+          # load with 429s and skews the error-rate threshold; this job
+          # measures latency, not the limiter.
           nohup ./target/release/ferro-server --host 127.0.0.1 --port 9999 \
             --data-dir "$RUNNER_TEMP/ferro-data" --allow-open-authz \
+            --rate-limit-burst 1000000 --rate-limit-refill 1000000 \
             > "$RUNNER_TEMP/server.log" 2>&1 &
           for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:9999/healthz > /dev/null; then
