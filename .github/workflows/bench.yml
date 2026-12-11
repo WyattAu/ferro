@@ -23,6 +23,14 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # QUARANTINED 2026-12-11 (audit wave 2 / OMNI-CORE 11e): shared-runner
+    # noise trips the 105% alert across unrelated suites (e.g. sha256 1.54x
+    # and hmac_sha256_sign 1.50x on 86c6defd with no matching hot-path
+    # change). Owner: @WyattAu. Expiry: 2026-12-25 (14 days). Exit criteria:
+    # a stable baseline over >=20 runs on the bench-data branch, then remove
+    # this continue-on-error (or move benchmarks to a dedicated runner) and
+    # re-enable the blocking gate. Alerts still comment while quarantined.
+    continue-on-error: true
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE22: true
     steps:

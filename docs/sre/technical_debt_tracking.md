@@ -80,6 +80,8 @@ cargo deny check advisories
 | TD-004 | Security | Missing zeroize on secret types | Multiple crates | P0 | 2026-07-12 | Open |
 | TD-005 | Maintainability | SMB password in mount_options string | crates/mount-nfs/src/smb.rs | P1 | 2026-07-12 | Open |
 | TD-035 | Maintainability | Workspace line coverage is 51.1% against the 85% gate in Extended Checks: WASM UI crates dominate the denominator (web 18.3k lines @ 5.5%, admin 2.7k @ 6.5%, ferro-ui 1.8k @ 0%, migrate 2.4k @ 0%), and the backend crates average ~63% even without them. Closing the gap is a sustained test-writing effort; the gate must not be lowered. | .github/workflows/extended-checks.yml (cargo llvm-cov) | P1 | 2026-12-11 | Open (owner: @WyattAu, review 2027-01-31) |
+| TD-036 | Performance | Benchmarks workflow quarantined (continue-on-error): the 105% alert fires on shared-runner noise across unrelated suites (sha256 1.54x, hmac_sha256_sign 1.50x on 86c6defd with no hot-path change). Exit criteria: stable baseline over >=20 runs on bench-data, then re-enable the blocking gate or move benchmarking to a dedicated runner. | .github/workflows/bench.yml | P2 | 2026-12-11 | Open (owner: @WyattAu, review 2026-12-25) |
+| TD-037 | Performance | MIRI on ferro-server exceeds the 60-minute Sanitizers budget (run 48865488570 cancelled after ~56 min of server unit tests; ferro-client/health/mount-nfs/fuse finish in ~5 min). Quarantined with a bounded 15m shell timeout; exit criteria: a filtered server subset that finishes under 15 minutes or a larger runner, then restore the blocking step. | .github/workflows/sanitizers.yml | P2 | 2026-12-11 | Open (owner: @WyattAu, review 2026-12-25) |
 
 ---
 

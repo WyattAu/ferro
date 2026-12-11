@@ -202,14 +202,22 @@ async fn test_concurrent_requests_do_not_deadlock() {
         handles.push(handle);
     }
 
-    let result = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+    // TSan instruments every memory access and slows the server roughly an
+    // order of magnitude; the 5s budget is for uninstrumented runs (TSan red,
+    // 2026-12-11). A longer budget still fails on a real deadlock.
+    let budget = if std::env::var_os("FERRO_SANITIZER").is_some() {
+        std::time::Duration::from_secs(60)
+    } else {
+        std::time::Duration::from_secs(5)
+    };
+    let result = tokio::time::timeout(budget, async {
         for h in handles {
             h.await.unwrap();
         }
     })
     .await;
 
-    assert!(result.is_ok(), "Concurrent requests deadlocked within 5s");
+    assert!(result.is_ok(), "Concurrent requests deadlocked within {budget:?}");
 
     shutdown_token.cancel();
 }
