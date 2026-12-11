@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const baseURL = process.env.BASE_URL || "http://localhost:8080";
+
 const config = {
   testDir: "./tests",
   timeout: 180_000,
@@ -11,7 +13,20 @@ const config = {
   reporter: "list",
   outputDir: "./test-results",
   use: {
-    baseURL: process.env.BASE_URL || "http://localhost:8080",
+    baseURL,
+    // The setup wizard is a first-run onboarding overlay that intercepts
+    // pointer events; mark it completed so every test starts on the app.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [
+            { name: "ferro_setup_wizard_completed", value: "true" },
+          ],
+        },
+      ],
+    },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
