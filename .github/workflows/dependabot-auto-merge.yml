@@ -11,6 +11,9 @@ permissions:
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: write
     timeout-minutes: 30
     if: github.actor == 'dependabot[bot]'
     steps:

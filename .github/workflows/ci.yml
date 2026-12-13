@@ -287,6 +287,9 @@ jobs:
   docker:
     name: Docker Build
     runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
     needs: [fmt, clippy, test]
     timeout-minutes: 120
     steps:
