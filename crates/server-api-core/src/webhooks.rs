@@ -4,7 +4,6 @@ use axum::response::{IntoResponse, Response};
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use tokio::sync::RwLock;
 use tracing::warn;
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
@@ -271,12 +270,12 @@ pub fn sign_payload(secret: &str, payload: &[u8]) -> String {
 
 /// Fire matching webhooks for an event with retry logic and delivery tracking.
 pub async fn fire_webhooks(
-    webhooks: Arc<RwLock<Vec<WebhookConfig>>>,
+    webhooks: Arc<arc_swap::ArcSwap<Vec<WebhookConfig>>>,
     event: WebhookEvent,
     delivery_store: WebhookDeliveryStore,
 ) {
     let hooks = {
-        let guard = webhooks.read().await;
+        let guard = webhooks.load();
         guard
             .iter()
             .filter(|h| h.enabled && h.events.contains(&event.event))
@@ -396,7 +395,7 @@ pub async fn create_webhook<S: ApiCoreState>(
     }
 
     {
-        let hooks = state.webhooks().read().await;
+        let hooks = state.webhooks().load();
         if hooks.len() >= MAX_WEBHOOKS {
             return ApiError::bad_request(
                 "WEBHOOK_LIMIT_REACHED",
@@ -413,7 +412,11 @@ pub async fn create_webhook<S: ApiCoreState>(
         enabled: input.enabled.unwrap_or(true),
     };
 
-    state.webhooks().write().await.push(config.clone());
+    state.webhooks().rcu(|hooks| {
+        let mut next = Vec::clone(hooks);
+        next.push(config.clone());
+        Arc::new(next)
+    });
 
     if let Some(db) = state.db() {
         persist_webhook_create(db, &config);
@@ -424,17 +427,21 @@ pub async fn create_webhook<S: ApiCoreState>(
 
 /// GET /api/admin/webhooks — list all webhook subscriptions.
 pub async fn list_webhooks<S: ApiCoreState>(State(state): State<S>) -> Response {
-    let hooks = state.webhooks().read().await;
-    (StatusCode::OK, axum::Json(hooks.clone())).into_response()
+    let hooks = state.webhooks().load();
+    (StatusCode::OK, axum::Json((**hooks).clone())).into_response()
 }
 
 /// DELETE /api/admin/webhooks/:id — delete a webhook subscription.
 pub async fn delete_webhook<S: ApiCoreState>(State(state): State<S>, Path(id): Path<String>) -> Response {
-    let mut hooks = state.webhooks().write().await;
-    let before = hooks.len();
-    hooks.retain(|h| h.id != id);
+    let before = state.webhooks().load().len();
+    state.webhooks().rcu(|hooks| {
+        let mut next = Vec::clone(hooks);
+        next.retain(|h| h.id != id);
+        Arc::new(next)
+    });
+    let after = state.webhooks().load().len();
 
-    if hooks.len() < before {
+    if after < before {
         if let Some(db) = state.db() {
             persist_webhook_delete(db, &id);
         }

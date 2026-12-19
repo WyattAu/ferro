@@ -719,8 +719,11 @@ pub async fn build_state(cli: &Cli) -> anyhow::Result<AppState> {
             crate::webhooks::load_webhooks_from_db(&conn).unwrap_or_default()
         };
         if !hooks.is_empty() {
-            let mut wh = state.webhooks.write().await;
-            wh.extend(hooks);
+            state.webhooks.rcu(|wh| {
+                let mut next = Vec::clone(wh);
+                next.extend(hooks.iter().cloned());
+                std::sync::Arc::new(next)
+            });
         }
 
         {

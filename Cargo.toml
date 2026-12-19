@@ -107,6 +107,7 @@ base64 = "0.22"
 hashbrown = { version = "0.15", features = ["inline-more"] }
 ahash = "0.8"
 crossbeam = { version = "0.8", features = ["crossbeam-queue"] }
+arc-swap = "1"
 aes-gcm = { version = "0.10", features = ["aes", "heapless"] }
 hkdf = "0.12"
 zeroize = "1"

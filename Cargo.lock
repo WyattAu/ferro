@@ -3829,6 +3829,7 @@ name = "ferro-server"
 version = "3.0.0"
 dependencies = [
  "anyhow",
+ "arc-swap",
  "async-trait",
  "axum 0.7.9",
  "base64 0.22.1",
@@ -4008,6 +4009,7 @@ name = "ferro-server-api-core"
 version = "3.0.0"
 dependencies = [
  "anyhow",
+ "arc-swap",
  "async-trait",
  "axum 0.7.9",
  "chrono",
@@ -4397,6 +4399,7 @@ dependencies = [
 name = "ferro-server-state"
 version = "3.0.0"
 dependencies = [
+ "arc-swap",
  "async-trait",
  "bytes",
  "dashmap",
