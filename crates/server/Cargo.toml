@@ -53,7 +53,7 @@ arc-swap = { workspace = true }
 anyhow = "1"
 toml = "0.8"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
-base64 = "0.22"
+base64 = "0.23"
 async-trait = "0.1"
 tempfile = "3"
 rand = "0.9"
