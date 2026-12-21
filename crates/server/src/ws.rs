@@ -16,7 +16,7 @@ async fn handle_socket(socket: WebSocket, manager: std::sync::Arc<WsManager>) {
 
     let send_task = async move {
         while let Ok(msg) = rx.recv().await {
-            if ws_sender.send(Message::Text(msg)).await.is_err() {
+            if ws_sender.send(Message::Text(msg.into())).await.is_err() {
                 break;
             }
         }

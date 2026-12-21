@@ -52,7 +52,7 @@ dashmap = "6"
 arc-swap = { workspace = true }
 anyhow = "1"
 toml = "0.8"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 base64 = "0.22"
 async-trait = "0.1"
 tempfile = "3"
@@ -70,7 +70,7 @@ redis = { version = "0.27", features = ["tokio-comp", "connection-manager"], opt
 ldap3 = { version = "0.12", optional = true }
 rusqlite = { version = "0.32", features = ["bundled", "trace"] }
 utoipa = { version = "5", features = ["axum_extras"] }
-utoipa-swagger-ui = { version = "8", features = ["axum", "vendored"] }
+utoipa-swagger-ui = { version = "9", features = ["axum", "vendored"] }
 opentelemetry = { version = "0.29", optional = true }
 opentelemetry-otlp = { version = "0.29", optional = true, features = ["grpc-tonic", "trace"] }
 opentelemetry_sdk = { version = "0.29", optional = true, features = ["rt-tokio", "rt-tokio-current-thread"] }
@@ -124,7 +124,7 @@ percentile-kit = { version = "1", default-features = false, features = ["tracker
 
 [dev-dependencies]
 http-body-util = "0.1"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 tokio = { workspace = true }
 tokio-tungstenite = "0.24"
 criterion = { version = "0.8", features = ["async_tokio"] }

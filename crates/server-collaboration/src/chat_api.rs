@@ -280,7 +280,7 @@ async fn handle_chat_ws<S: CollaborationState>(mut socket: axum::extract::ws::We
                                 "type": "message",
                                 "message": message,
                             })) {
-                                let _ = socket.send(Message::Text(response)).await;
+                                let _ = socket.send(Message::Text(response.into())).await;
                             }
                         }
                         "typing" => {
@@ -292,7 +292,7 @@ async fn handle_chat_ws<S: CollaborationState>(mut socket: axum::extract::ws::We
                                 "user_id": user_id,
                                 "is_typing": is_typing,
                             })) {
-                                let _ = socket.send(Message::Text(response)).await;
+                                let _ = socket.send(Message::Text(response.into())).await;
                             }
                         }
                         _ => {}

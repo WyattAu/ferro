@@ -5,7 +5,8 @@
 //! exchanges the code, and hands back tokens for the secret store.
 
 use anyhow::{Context, Result};
-use oauth_toolkit::{loopback, oidc, token};
+use oauth_toolkit::loopback;
+use serde::Deserialize;
 
 /// Default Keycloak issuer for the WyattAu deployment.
 pub const DEFAULT_ISSUER: &str = "https://auth.wyattau.com/realms/company-realm";
@@ -23,13 +24,74 @@ pub struct LoginTokens {
     pub username: Option<String>,
 }
 
+// oauth-toolkit 0.x is pinned to reqwest 0.12; these three HTTP calls are
+// replicated locally on reqwest 0.13 (loopback flow stays in oauth-toolkit).
+#[derive(Deserialize)]
+struct OidcDiscovery {
+    authorization_endpoint: String,
+    token_endpoint: String,
+    userinfo_endpoint: String,
+}
+
+#[derive(Deserialize)]
+struct TokenSet {
+    access_token: String,
+    refresh_token: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct UserInfo {
+    sub: String,
+}
+
+async fn fetch_discovery(http: &reqwest::Client, issuer: &str) -> Result<OidcDiscovery> {
+    let url = format!("{}/.well-known/openid-configuration", issuer.trim_end_matches('/'));
+    Ok(http.get(&url).send().await?.error_for_status()?.json().await?)
+}
+
+async fn exchange_code(
+    http: &reqwest::Client,
+    token_endpoint: &str,
+    client_id: &str,
+    code: &str,
+    redirect_uri: &str,
+    code_verifier: &str,
+) -> Result<TokenSet> {
+    let form = [
+        ("grant_type", "authorization_code"),
+        ("code", code),
+        ("redirect_uri", redirect_uri),
+        ("client_id", client_id),
+        ("code_verifier", code_verifier),
+    ];
+    Ok(http
+        .post(token_endpoint)
+        .form(&form)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?)
+}
+
+async fn fetch_user_info(http: &reqwest::Client, userinfo_endpoint: &str, access_token: &str) -> Result<UserInfo> {
+    Ok(http
+        .get(userinfo_endpoint)
+        .bearer_auth(access_token)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?)
+}
+
 /// Run the full loopback login. Opens `url` via the platform opener when
 /// available; the URL is always printed for manual fallback.
 pub async fn run_login(issuer: &str, client_id: &str) -> Result<LoginTokens> {
     let http = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(20))
         .build()?;
-    let discovery = oidc::fetch_discovery(&http, issuer)
+    let discovery = fetch_discovery(&http, issuer)
         .await
         .context("OIDC discovery failed — check the issuer URL")?;
 
@@ -52,19 +114,18 @@ pub async fn run_login(issuer: &str, client_id: &str) -> Result<LoginTokens> {
         .context("waiting for the browser redirect")?;
 
     let redirect_uri = loopback::loopback_redirect_uri(captured.port);
-    let tokens = token::exchange_code(
+    let tokens = exchange_code(
         &http,
         &discovery.token_endpoint,
         client_id,
-        None, // public client — PKCE only, no secret
         &captured.code,
         &redirect_uri,
         &captured.verifier,
     )
     .await
-    .map_err(|e| anyhow::anyhow!("token exchange failed: {e}"))?;
+    .context("token exchange failed")?;
 
-    let username = oidc::fetch_user_info(&http, &discovery.userinfo_endpoint, &tokens.access_token)
+    let username = fetch_user_info(&http, &discovery.userinfo_endpoint, &tokens.access_token)
         .await
         .ok()
         .map(|u| u.sub);

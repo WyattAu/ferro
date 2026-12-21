@@ -20,11 +20,11 @@ jsonwebtoken = "9"
 tokenkit = { workspace = true }
 cedar-policy = "4"
 base64 = "0.22"
-axum = { version = "0.7", features = ["macros"], optional = true }
+axum = { version = "0.8", features = ["macros"], optional = true }
 dashmap = "6"
 bcrypt = "0.19.2"
 rusqlite = { version = "0.32", features = ["bundled"] }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["form", "json", "rustls"] }
 subtle = "2"
 hmac = "0.12"
 sha1 = "0.10"

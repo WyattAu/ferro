@@ -367,7 +367,7 @@ fn validate_edit_scope(claims: &WopiTokenClaims) -> Result<(), Response> {
 
 pub fn routes<S: Clone + Send + Sync + 'static>() -> axum::Router<S> {
     axum::Router::new()
-        .route("/files/*path", axum::routing::get(wopi_get).post(wopi_post))
+        .route("/files/{*path}", axum::routing::get(wopi_get).post(wopi_post))
         .route("/office-discovery", axum::routing::get(wopi_office_discovery_proxy))
 }
 

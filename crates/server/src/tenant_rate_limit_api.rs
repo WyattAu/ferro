@@ -218,13 +218,13 @@ mod tests {
                 axum::routing::get(super::list_tenant_rate_limits),
             )
             .route(
-                "/admin/tenants/:id/rate-limit",
+                "/admin/tenants/{id}/rate-limit",
                 axum::routing::get(super::get_tenant_rate_limit)
                     .put(super::update_tenant_rate_limit)
                     .delete(super::delete_tenant_rate_limit),
             )
             .route(
-                "/admin/tenants/:id/rate-limit/status",
+                "/admin/tenants/{id}/rate-limit/status",
                 axum::routing::get(super::get_tenant_rate_limit_status),
             )
             .with_state(state)

@@ -71,7 +71,7 @@ tauri-plugin-notification = { version = "2", optional = true }
 tauri-plugin-http = { version = "2", optional = true }
 tauri-plugin-updater = { version = "2", optional = true }
 roxmltree = { version = "0.20", optional = true }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["form", "json", "query", "rustls"] }
 webkit2gtk = { version = "2", optional = true }
 gtk = { version = "0.18", optional = true }
 glib = { version = "0.18", optional = true }

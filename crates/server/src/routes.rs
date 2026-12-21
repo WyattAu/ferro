@@ -179,13 +179,13 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(search::list_saved_searches::<AppState>).post(search::create_saved_search::<AppState>),
         )
         .route(
-            "/saved-searches/:id",
+            "/saved-searches/{id}",
             axum::routing::get(search::get_saved_search::<AppState>)
                 .put(search::update_saved_search::<AppState>)
                 .delete(search::delete_saved_search::<AppState>),
         )
         .route(
-            "/saved-searches/:id/run",
+            "/saved-searches/{id}/run",
             axum::routing::post(search::run_saved_search::<AppState>),
         )
         .route(
@@ -197,7 +197,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(wasm_upload::upload_wasm_module::<AppState>),
         )
         .route(
-            "/workers/modules/:filename",
+            "/workers/modules/{filename}",
             axum::routing::delete(wasm_upload::delete_wasm_module::<AppState>),
         )
         .route(
@@ -213,19 +213,19 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(plugin_marketplace_api::list_marketplace_plugins::<AppState>),
         )
         .route(
-            "/admin/plugins/:id/install",
+            "/admin/plugins/{id}/install",
             axum::routing::post(plugin_marketplace_api::install_plugin::<AppState>),
         )
         .route(
-            "/admin/plugins/:id/uninstall",
+            "/admin/plugins/{id}/uninstall",
             axum::routing::post(plugin_marketplace_api::uninstall_plugin::<AppState>),
         )
         .route(
-            "/admin/plugins/:id/enable",
+            "/admin/plugins/{id}/enable",
             axum::routing::post(plugin_marketplace_api::enable_plugin::<AppState>),
         )
         .route(
-            "/admin/plugins/:id/disable",
+            "/admin/plugins/{id}/disable",
             axum::routing::post(plugin_marketplace_api::disable_plugin::<AppState>),
         )
         .route(
@@ -252,7 +252,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(shares::list_shares).post(shares::create_share),
         )
         .route(
-            "/shares/:token",
+            "/shares/{token}",
             axum::routing::get(shares::get_share).delete(shares::delete_share),
         )
         .route("/audit", axum::routing::get(audit_handler))
@@ -262,11 +262,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(snapshots::list_snapshots::<AppState>).post(snapshots::create_snapshot::<AppState>),
         )
         .route(
-            "/snapshots/:id",
+            "/snapshots/{id}",
             axum::routing::delete(snapshots::delete_snapshot_by_id::<AppState>),
         )
         .route(
-            "/snapshots/:id/restore",
+            "/snapshots/{id}/restore",
             axum::routing::post(snapshots::restore_snapshot::<AppState>),
         )
         .route(
@@ -277,7 +277,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
         )
         .route("/recent", axum::routing::get(favorites::list_recent))
         .route("/trash", axum::routing::get(trash::list_trash::<AppState>))
-        .route("/trash/:path", axum::routing::delete(trash::move_to_trash::<AppState>))
+        .route("/trash/{path}", axum::routing::delete(trash::move_to_trash::<AppState>))
         .route("/trash/restore", axum::routing::post(trash::restore_trash::<AppState>))
         .route("/trash/purge", axum::routing::delete(trash::purge_trash::<AppState>))
         .route("/trash/empty", axum::routing::delete(trash::empty_trash::<AppState>))
@@ -306,10 +306,13 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
         .route("/activity", axum::routing::get(activity::get_activity::<AppState>))
         .route("/tags", axum::routing::get(tags::list_tags::<AppState>))
         .route(
-            "/tags/:path",
+            "/tags/{path}",
             axum::routing::get(tags::get_tags::<AppState>).post(tags::add_tags::<AppState>),
         )
-        .route("/tags/{path}/:tag", axum::routing::delete(tags::remove_tag::<AppState>))
+        .route(
+            "/tags/{path}/{tag}",
+            axum::routing::delete(tags::remove_tag::<AppState>),
+        )
         .route("/tags/search", axum::routing::get(tags::search_by_tag::<AppState>))
         .route(
             "/comments",
@@ -317,12 +320,12 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
                 .post(comments::create_comment_handler::<AppState>),
         )
         .route(
-            "/comments/:id",
+            "/comments/{id}",
             axum::routing::put(comments::update_comment_handler::<AppState>)
                 .delete(comments::delete_comment_handler::<AppState>),
         )
         .route(
-            "/comments/:id/resolve",
+            "/comments/{id}/resolve",
             axum::routing::post(comments::resolve_comment_handler::<AppState>),
         )
         .route(
@@ -330,7 +333,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(storage_health::storage_health_handler::<AppState>),
         )
         .route(
-            "/thumbnail/*path",
+            "/thumbnail/{*path}",
             axum::routing::get(thumbnails::get_thumbnail::<AppState>),
         )
         .route(
@@ -344,7 +347,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(search::handle_force_unlock::<AppState>),
         )
         .route(
-            "/locks/:token",
+            "/locks/{token}",
             axum::routing::delete(search::handle_unlock_by_token::<AppState>),
         )
         .route("/admin/stats", axum::routing::get(admin_api::admin_stats::<AppState>))
@@ -366,7 +369,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(admin_api::admin_maintenance::<AppState>).post(admin_api::admin_maintenance::<AppState>),
         )
         .route(
-            "/admin/backup/:id",
+            "/admin/backup/{id}",
             axum::routing::delete(backup::delete_backup::<AppState>),
         )
         .route("/admin/backup", axum::routing::post(backup::create_backup::<AppState>))
@@ -396,7 +399,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(backup::restore_backup::<AppState>),
         )
         .route(
-            "/admin/webhooks/:id",
+            "/admin/webhooks/{id}",
             axum::routing::delete(webhooks::delete_webhook::<AppState>),
         )
         .route(
@@ -404,7 +407,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(webhooks::create_webhook::<AppState>).get(webhooks::list_webhooks::<AppState>),
         )
         .route(
-            "/admin/webhooks/:id/deliveries",
+            "/admin/webhooks/{id}/deliveries",
             axum::routing::get(webhooks::list_webhook_deliveries::<AppState>),
         )
         .route(
@@ -420,17 +423,17 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(user_api::create_user::<AppState>).get(admin_api::admin_list_users::<AppState>),
         )
         .route(
-            "/admin/users/:id",
+            "/admin/users/{id}",
             axum::routing::get(admin_api::admin_get_user::<AppState>)
                 .put(user_api::update_user::<AppState>)
                 .delete(admin_api::admin_delete_user::<AppState>),
         )
         .route(
-            "/admin/users/:id/reset-password",
+            "/admin/users/{id}/reset-password",
             axum::routing::post(user_api::reset_password::<AppState>),
         )
         .route(
-            "/admin/users/:id/role",
+            "/admin/users/{id}/role",
             axum::routing::put(admin_api::admin_set_user_role::<AppState>),
         )
         // Branding (G-09)
@@ -446,7 +449,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(guests::create_guest::<AppState>).get(guests::list_guests::<AppState>),
         )
         .route(
-            "/admin/guests/:id",
+            "/admin/guests/{id}",
             axum::routing::delete(guests::revoke_guest::<AppState>),
         )
         // Data retention policies (G-23)
@@ -455,7 +458,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(retention::list_policies::<AppState>).post(retention::create_policy::<AppState>),
         )
         .route(
-            "/admin/retention/policies/:id",
+            "/admin/retention/policies/{id}",
             axum::routing::delete(retention::delete_policy::<AppState>),
         )
         .route(
@@ -468,18 +471,18 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(worm::list_policies::<AppState>).post(worm::create_policy::<AppState>),
         )
         .route(
-            "/admin/worm/policies/:id",
+            "/admin/worm/policies/{id}",
             axum::routing::delete(worm::delete_policy::<AppState>),
         )
         // GDPR compliance (G-13)
         .route("/admin/gdpr", axum::routing::get(gdpr::list_gdpr_requests::<AppState>))
         .route(
-            "/admin/users/:id/export",
+            "/admin/users/{id}/export",
             axum::routing::post(gdpr::request_data_export::<AppState>)
                 .get(admin_api::admin_export_user_data::<AppState>),
         )
         .route(
-            "/admin/users/:id/data",
+            "/admin/users/{id}/data",
             axum::routing::delete(admin_api::admin_erase_user_data::<AppState>),
         )
         // Event triggers (G-16)
@@ -488,11 +491,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(event_triggers::create_event_trigger).get(event_triggers::list_event_triggers),
         )
         .route(
-            "/admin/triggers/:id",
+            "/admin/triggers/{id}",
             axum::routing::delete(event_triggers::delete_event_trigger),
         )
         .route(
-            "/admin/triggers/:id/toggle",
+            "/admin/triggers/{id}/toggle",
             axum::routing::post(event_triggers::toggle_event_trigger),
         )
         // Tenant rate limiting (OP-006)
@@ -501,22 +504,22 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(tenant_rate_limit_api::list_tenant_rate_limits),
         )
         .route(
-            "/admin/tenants/:id/rate-limit",
+            "/admin/tenants/{id}/rate-limit",
             axum::routing::get(tenant_rate_limit_api::get_tenant_rate_limit)
                 .put(tenant_rate_limit_api::update_tenant_rate_limit)
                 .delete(tenant_rate_limit_api::delete_tenant_rate_limit),
         )
         .route(
-            "/admin/tenants/:id/rate-limit/status",
+            "/admin/tenants/{id}/rate-limit/status",
             axum::routing::get(tenant_rate_limit_api::get_tenant_rate_limit_status),
         )
         // Account transfer and device management (P3-08)
         .route(
-            "/admin/users/:id/transfer",
+            "/admin/users/{id}/transfer",
             axum::routing::post(account_api::transfer_user_data::<AppState>),
         )
         .route(
-            "/admin/devices/:user_id/wipe",
+            "/admin/devices/{user_id}/wipe",
             axum::routing::post(account_api::wipe_user_devices::<AppState>),
         )
         // Client-side wipe status and confirmation (P4-08)
@@ -526,11 +529,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
         )
         .route("/wipe-confirm", axum::routing::post(wipe_api::confirm_wipe::<AppState>))
         .route(
-            "/admin/users/:id/devices",
+            "/admin/users/{id}/devices",
             axum::routing::get(account_api::list_user_devices::<AppState>),
         )
         .route(
-            "/admin/users/:id/devices/:device_id/revoke",
+            "/admin/users/{id}/devices/{device_id}/revoke",
             axum::routing::post(account_api::revoke_device::<AppState>),
         )
         // Notification preferences (P4-07)
@@ -556,11 +559,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(file_requests::list_file_requests).post(file_requests::create_file_request),
         )
         .route(
-            "/file-requests/:id",
+            "/file-requests/{id}",
             axum::routing::delete(file_requests::delete_file_request),
         )
         // QR Code sharing
-        .route("/shares/:token/qr", axum::routing::get(qr_sharing::share_qr_code))
+        .route("/shares/{token}/qr", axum::routing::get(qr_sharing::share_qr_code))
         // Group Management
         .route(
             "/groups",
@@ -568,21 +571,20 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
         )
         .route("/groups/me", axum::routing::get(groups_api::list_user_groups))
         .route(
-            "/groups/:id",
+            "/groups/{id}",
             axum::routing::get(groups_api::get_group)
                 .put(groups_api::update_group)
                 .delete(groups_api::delete_group),
         )
         .route(
-            "/groups/:id/members/:username",
+            "/groups/{id}/members/{username}",
             axum::routing::post(groups_api::add_group_member).delete(groups_api::remove_group_member),
         )
         .route(
             "/users/me",
             axum::routing::get(user_api::get_current_user::<AppState>).put(user_api::update_current_user::<AppState>),
         )
-        .nest(
-            "",
+        .merge(
             ferro_server_versioning::routes().layer(axum::Extension(ferro_server_versioning::VersioningState {
                 data_dir: state.data_dir.clone(),
                 admin_user: state.admin_user.clone(),
@@ -609,14 +611,14 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             "/sync/blocks/assemble",
             axum::routing::post(sync::blocks::assemble_file),
         )
-        .route("/sync/blocks/:hash", axum::routing::get(sync::blocks::get_block))
+        .route("/sync/blocks/{hash}", axum::routing::get(sync::blocks::get_block))
         // Selective sync profiles
         .route(
             "/sync/profiles",
             axum::routing::get(selective_sync_api::list_profiles).post(selective_sync_api::create_profile),
         )
         .route(
-            "/sync/profiles/:id",
+            "/sync/profiles/{id}",
             axum::routing::put(selective_sync_api::update_profile).delete(selective_sync_api::delete_profile),
         )
         .route(
@@ -626,14 +628,14 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
         .route("/ws", axum::routing::get(ws::ws_handler))
         .route("/upload/init", axum::routing::post(upload::init_upload))
         .route(
-            "/upload/:upload_id/chunk/:chunk_index",
+            "/upload/{upload_id}/chunk/{chunk_index}",
             axum::routing::put(upload::upload_chunk),
         )
         .route(
-            "/upload/:upload_id/complete",
+            "/upload/{upload_id}/complete",
             axum::routing::post(upload::complete_upload),
         )
-        .route("/upload/:upload_id", axum::routing::delete(upload::cancel_upload))
+        .route("/upload/{upload_id}", axum::routing::delete(upload::cancel_upload))
         .route("/uploads", axum::routing::get(upload::list_uploads))
         // API key management
         .route(
@@ -642,7 +644,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
                 .post(api_keys_routes::create_api_key::<AppState>),
         )
         .route(
-            "/api-keys/:id",
+            "/api-keys/{id}",
             axum::routing::delete(api_keys_routes::delete_api_key::<AppState>),
         )
         // Calendar REST API bridge
@@ -655,11 +657,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(calendar_api::create_event::<AppState>),
         )
         .route(
-            "/calendar/events/:uid",
+            "/calendar/events/{uid}",
             axum::routing::put(calendar_api::update_event::<AppState>),
         )
         .route(
-            "/calendar/events/:uid",
+            "/calendar/events/{uid}",
             axum::routing::delete(calendar_api::delete_event::<AppState>),
         )
         // Contacts REST API bridge
@@ -669,11 +671,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(contacts_api::create_contact::<AppState>),
         )
         .route(
-            "/contacts/:uid",
+            "/contacts/{uid}",
             axum::routing::put(contacts_api::update_contact::<AppState>),
         )
         .route(
-            "/contacts/:uid",
+            "/contacts/{uid}",
             axum::routing::delete(contacts_api::delete_contact::<AppState>),
         )
         .route(
@@ -690,7 +692,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(chat_api::list_rooms::<AppState>).post(chat_api::create_room::<AppState>),
         )
         .route(
-            "/chat/rooms/:room_id/messages",
+            "/chat/rooms/{room_id}/messages",
             axum::routing::get(chat_api::get_messages::<AppState>).post(chat_api::send_message::<AppState>),
         )
         // Photos REST API
@@ -700,11 +702,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(photos_api::list_albums::<AppState>).post(photos_api::create_album::<AppState>),
         )
         .route(
-            "/photos/thumbnail/:path",
+            "/photos/thumbnail/{path}",
             axum::routing::get(photos_api::get_thumbnail::<AppState>),
         )
         .route(
-            "/photos/exif/:path",
+            "/photos/exif/{path}",
             axum::routing::get(photos_api::get_exif::<AppState>),
         )
         // Notes REST API
@@ -714,7 +716,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
         )
         .route("/notes/search", axum::routing::get(notes_api::search_notes::<AppState>))
         .route(
-            "/notes/:id",
+            "/notes/{id}",
             axum::routing::get(notes_api::get_note::<AppState>)
                 .put(notes_api::update_note::<AppState>)
                 .delete(notes_api::delete_note::<AppState>),
@@ -725,13 +727,13 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(tasks_api::list_tasks::<AppState>).post(tasks_api::create_task::<AppState>),
         )
         .route(
-            "/tasks/:id",
+            "/tasks/{id}",
             axum::routing::get(tasks_api::update_task::<AppState>)
                 .put(tasks_api::update_task::<AppState>)
                 .delete(tasks_api::delete_task::<AppState>),
         )
         .route(
-            "/tasks/:id/status",
+            "/tasks/{id}/status",
             axum::routing::patch(tasks_api::move_task::<AppState>),
         )
         // Push notification endpoints
@@ -754,7 +756,10 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             "/transcode",
             axum::routing::post(transcode::start_transcode).get(transcode::list_transcode_jobs),
         )
-        .route("/transcode/:id/status", axum::routing::get(transcode::transcode_status))
+        .route(
+            "/transcode/{id}/status",
+            axum::routing::get(transcode::transcode_status),
+        )
         // Whiteboard endpoints
         .route(
             "/whiteboard",
@@ -775,7 +780,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(offline_api::list_pending::<AppState>),
         )
         .route(
-            "/offline/resolve/:id",
+            "/offline/resolve/{id}",
             axum::routing::post(offline_api::resolve_conflict::<AppState>),
         )
         .route(
@@ -784,7 +789,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
         )
         // Antivirus endpoints
         .route(
-            "/antivirus/scan/:path",
+            "/antivirus/scan/{path}",
             axum::routing::post(antivirus_api::scan_file::<AppState>),
         )
         .route(
@@ -805,11 +810,11 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(dlp_api::list_policies::<AppState>).post(dlp_api::create_policy::<AppState>),
         )
         .route(
-            "/dlp/policies/:id",
+            "/dlp/policies/{id}",
             axum::routing::put(dlp_api::update_policy::<AppState>).delete(dlp_api::delete_policy::<AppState>),
         )
         .route(
-            "/dlp/scan/:path",
+            "/dlp/scan/{path}",
             axum::routing::post(dlp_api::scan_file_dlp::<AppState>),
         )
         .route("/dlp/alerts", axum::routing::get(dlp_api::list_alerts::<AppState>))
@@ -820,13 +825,13 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
                 .post(smart_collections::create_smart_collection),
         )
         .route(
-            "/smart-collections/:id",
+            "/smart-collections/{id}",
             axum::routing::get(smart_collections::get_smart_collection)
                 .put(smart_collections::update_smart_collection)
                 .delete(smart_collections::delete_smart_collection),
         )
         .route(
-            "/smart-collections/:id/files",
+            "/smart-collections/{id}/files",
             axum::routing::get(smart_collections::get_smart_collection_files),
         )
         // Compliance API
@@ -852,12 +857,12 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(compliance_api::export_compliance_report),
         )
         .route(
-            "/whiteboard/:id",
+            "/whiteboard/{id}",
             axum::routing::get(whiteboard_api::get_whiteboard::<AppState>)
                 .put(whiteboard_api::save_whiteboard::<AppState>),
         )
         .route(
-            "/whiteboard/:id/image",
+            "/whiteboard/{id}/image",
             axum::routing::get(whiteboard_api::export_whiteboard_image::<AppState>),
         )
         // Mail API (P3-03)
@@ -866,27 +871,27 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(mail_api::list_accounts::<AppState>).post(mail_api::create_account::<AppState>),
         )
         .route(
-            "/mail/accounts/:id",
+            "/mail/accounts/{id}",
             axum::routing::delete(mail_api::delete_account::<AppState>),
         )
         .route(
-            "/mail/accounts/:id/folders",
+            "/mail/accounts/{id}/folders",
             axum::routing::get(mail_api::mail_folders::<AppState>),
         )
         .route(
-            "/mail/accounts/:id/folders/:folder/messages",
+            "/mail/accounts/{id}/folders/{folder}/messages",
             axum::routing::get(mail_api::mail_messages::<AppState>),
         )
         .route(
-            "/mail/accounts/:id/folders/:folder/messages/:uid",
+            "/mail/accounts/{id}/folders/{folder}/messages/{uid}",
             axum::routing::get(mail_api::mail_message_detail::<AppState>),
         )
         .route(
-            "/mail/accounts/:id/send",
+            "/mail/accounts/{id}/send",
             axum::routing::post(mail_api::send_email::<AppState>),
         )
         .route(
-            "/mail/accounts/:id/folders/:folder/messages/:uid/attachments/:part/download",
+            "/mail/accounts/{id}/folders/{folder}/messages/{uid}/attachments/{part}/download",
             axum::routing::post(mail_api::download_attachment::<AppState>),
         )
         // Link Analytics API (P3-06)
@@ -899,7 +904,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::get(link_analytics_api::list_link_analytics),
         )
         .route(
-            "/analytics/links/:id/stats",
+            "/analytics/links/{id}/stats",
             axum::routing::get(link_analytics_api::analytics_link_stats),
         )
         // Watermark API (P3-07)
@@ -908,7 +913,7 @@ fn api_routes(state: &AppState, webrtc_offers: Arc<ferro_server_webrtc::offers::
             axum::routing::post(watermark_api::preview_watermark::<AppState>),
         )
         .route(
-            "/watermark/apply/:path",
+            "/watermark/apply/{path}",
             axum::routing::post(watermark_api::apply_watermark::<AppState>),
         )
         .route(
@@ -1198,7 +1203,7 @@ pub fn build_router_with_static(
             }),
         )
         .route(
-            "/s/:token",
+            "/s/{token}",
             axum::routing::get(shares::serve_share).post(shares::handle_share_upload),
         )
         // Remote mount management
@@ -1207,17 +1212,17 @@ pub fn build_router_with_static(
             axum::routing::get(remote_mount::list_mounts::<AppState>).post(remote_mount::create_mount::<AppState>),
         )
         .route(
-            "/admin/mounts/:id",
+            "/admin/mounts/{id}",
             axum::routing::delete(remote_mount::delete_mount::<AppState>),
         )
         .route(
-            "/admin/mounts/:id/test",
+            "/admin/mounts/{id}/test",
             axum::routing::get(remote_mount::test_mount::<AppState>),
         )
         // Extended share endpoints (G-24, G-25)
-        .route("/s/:token/upload", axum::routing::post(shares_ext::upload_to_share))
-        .route("/s/:token/uploads", axum::routing::get(shares_ext::list_share_uploads))
-        .route("/s/:token/view", axum::routing::get(shares_ext::serve_view_share))
+        .route("/s/{token}/upload", axum::routing::post(shares_ext::upload_to_share))
+        .route("/s/{token}/uploads", axum::routing::get(shares_ext::list_share_uploads))
+        .route("/s/{token}/view", axum::routing::get(shares_ext::serve_view_share))
         .nest(
             "/wopi",
             ferro_server_wopi::routes::<AppState>().layer(axum::Extension(ferro_server_wopi::WopiState {
@@ -1262,15 +1267,15 @@ pub fn build_router_with_static(
         )
         .route("/api/mesh/peers/blocks", axum::routing::get(mesh_peers::query_block))
         .route(
-            "/fed/actor/:username",
+            "/fed/actor/{username}",
             axum::routing::get(federation::get_actor::<AppState>),
         )
         .route(
-            "/fed/actor/:username/followers",
+            "/fed/actor/{username}/followers",
             axum::routing::get(federation::list_followers::<AppState>),
         )
         .route(
-            "/fed/actor/:username/following",
+            "/fed/actor/{username}/following",
             axum::routing::get(federation::list_following::<AppState>),
         )
         .route(
@@ -1285,11 +1290,11 @@ pub fn build_router_with_static(
             api_routes(&state, state.webrtc_offers.clone()).layer(deprecation_layer),
         )
         .route(
-            "/ws/collab/:document_id",
+            "/ws/collab/{document_id}",
             axum::routing::get(collab_ws::collab_ws_handler),
         )
         .route(
-            "/ws/chat/:room_id",
+            "/ws/chat/{room_id}",
             axum::routing::get(chat_api::ws_chat_handler::<AppState>),
         )
         // CalDAV and CardDAV routes (registered before WebDAV fallback)
@@ -1299,15 +1304,15 @@ pub fn build_router_with_static(
             axum::routing::get(dav::caldav_list::<AppState>).put(dav::caldav_create::<AppState>),
         )
         .route(
-            "/dav/cal/:calendar",
+            "/dav/cal/{calendar}",
             axum::routing::any(dav::caldav_calendar_or_event::<AppState>),
         )
         .route(
-            "/dav/cal/:calendar/",
+            "/dav/cal/{calendar}/",
             axum::routing::any(dav::caldav_calendar_or_event::<AppState>),
         )
         .route(
-            "/dav/cal/:calendar/:uid",
+            "/dav/cal/{calendar}/{uid}",
             axum::routing::any(dav::caldav_calendar_or_event::<AppState>),
         )
         .route("/dav/card", axum::routing::options(dav::carddav_options))
@@ -1316,15 +1321,15 @@ pub fn build_router_with_static(
             axum::routing::get(dav::carddav_list::<AppState>).put(dav::carddav_create::<AppState>),
         )
         .route(
-            "/dav/card/:book",
+            "/dav/card/{book}",
             axum::routing::any(dav::carddav_book_or_contact::<AppState>),
         )
         .route(
-            "/dav/card/:book/",
+            "/dav/card/{book}/",
             axum::routing::any(dav::carddav_book_or_contact::<AppState>),
         )
         .route(
-            "/dav/card/:book/:uid",
+            "/dav/card/{book}/{uid}",
             axum::routing::any(dav::carddav_book_or_contact::<AppState>),
         )
         // /remote/*path moved to api_and_webdav_fallback to avoid matchit 0.7.3
