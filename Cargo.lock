@@ -3930,7 +3930,7 @@ name = "ferro-server-api"
 version = "3.0.0"
 dependencies = [
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "ferro-auth",
  "ferro-common",
