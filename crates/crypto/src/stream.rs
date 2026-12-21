@@ -230,6 +230,19 @@ mod tests {
     const KEY: &[u8; 32] = b"0123456789abcdef0123456789abcdef";
     const AAD: &[u8] = b"tenant:acme/file:report.txt";
 
+    /// Kills the `rand_fill -> Ok(())` mutant found by cargo-mutants:
+    /// a fill that writes nothing must fail this.
+    #[cfg(feature = "ring")]
+    #[test]
+    fn rand_fill_fills_buffer() {
+        let mut a = [0u8; 32];
+        rand_fill(&mut a).expect("entropy");
+        assert!(a.iter().any(|b| *b != 0), "buffer must be filled");
+        let mut b = [0u8; 32];
+        rand_fill(&mut b).expect("entropy");
+        assert_ne!(a, b, "two fills must differ");
+    }
+
     #[test]
     fn test_roundtrip_small() {
         let ct = encrypt(KEY, b"hello stream", AAD).unwrap();
