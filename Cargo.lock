@@ -3628,7 +3628,7 @@ dependencies = [
 name = "ferro-migrate"
 version = "3.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "indicatif",
  "quick-xml 0.41.0",
