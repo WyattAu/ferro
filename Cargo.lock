@@ -3880,7 +3880,7 @@ name = "ferro-server-activitypub"
 version = "3.0.0"
 dependencies = [
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "dashmap",
  "ferro-common",
