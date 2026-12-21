@@ -3427,7 +3427,7 @@ version = "3.0.0"
 dependencies = [
  "aes-gcm",
  "async-trait",
- "base64 0.22.1",
+ "base64 0.23.1",
  "bcrypt",
  "cryptkit",
  "ring",
@@ -3462,7 +3462,7 @@ name = "ferro-desktop"
 version = "3.0.0"
 dependencies = [
  "anyhow",
- "base64 0.22.1",
+ "base64 0.23.1",
  "cairo-rs",
  "chrono",
  "clap",
