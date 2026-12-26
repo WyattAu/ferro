@@ -1,0 +1,74 @@
+# Ferro Readiness Contract (READY gate)
+
+Ferro is declared READY when every gate below passes on the PRODUCTION
+deployment (https://ferro.wyattau.com) with the automated probe
+(`SimpleInfrastructureStack/ops/hosting/ferro-readiness.py`) and the
+qualitative checklist is signed off. Gates are numbered; the probe emits
+a scorecard mapping to these ids. Re-run after any ferro change; a READY
+declaration expires when any gate regresses.
+
+## F — Functional correctness (quantitative)
+
+| id | Gate | Threshold |
+|----|------|-----------|
+| F1 | OIDC password-grant round-trip (token → authenticated call) | ≥ 9/10 succeed, each ≤ 8s |
+| F2 | WebDAV PUT→GET byte-identical at 1 KB / 1 MB / 10 MB / 50 MB | 4/4 pass |
+| F3 | REST file ops: list, mkdir, rename, move, delete | 5/5 return 2xx |
+| F4 | Search: unique-term upload indexed and returned in results | 2/2 terms found ≤ 10s after upload |
+| F5 | WOPI: /hosting/discovery serves Collabora action XML | 200 + contains `wopi-discovery` |
+| F6 | Multi-user isolation: plain user (no ferro-admin role) cross-home read AND write | both 403 |
+| F7 | Plain user own-home write | 2xx (Cedar group fix proven both ways) |
+| F8 | Restart durability: SIGTERM restart → SQLite `integrity_check` ok, file count unchanged | pass |
+
+## P — Performance (quantitative; measured LAN + public)
+
+| id | Gate | Threshold |
+|----|------|-----------|
+| P1 | Public small-file GET latency (20 samples) | p95 ≤ 800 ms |
+| P2 | Public 1 MB PUT (10 samples) | p95 ≤ 2.5 s |
+| P3 | Web UI first meaningful paint (public, cold) | ≤ 3 s |
+| P4 | WASM/JS bundle transfer size (gzipped) | ≤ 25 MB total |
+| P5 | ferro-server RSS during probe | ≤ 1.5 GB |
+
+## R — Reliability / operations (quantitative)
+
+| id | Gate | Threshold |
+|----|------|-----------|
+| R1 | Estate smoke ferro assertions green | 3 consecutive runs |
+| R2 | Data dir in nightly restic snapshot (tag nas-appdata) ≤ 24 h old, restore drill done | pass |
+| R3 | Offsite copy of that snapshot exists (B2) | pass |
+| R4 | Health probe real (not stub): unhealthy state must FAIL the check | verified once by stopping the app |
+| R5 | Rollback: previous image tag redeploy documented + tested | ≤ 5 min |
+| R6 | 24 h soak: RSS growth ≤ 20 %, zero restarts not caused by deploys | pass |
+
+## S — Security (quantitative)
+
+| id | Gate | Threshold |
+|----|------|-----------|
+| S1 | Public surface: every non-declared path unauthenticated | 401/403 (declared: `/healthz`, `/hosting/discovery`, `/ui` shell assets, OIDC callback) |
+| S2 | gitleaks clean on ferro repo + stack compose/env | zero findings |
+| S3 | Response headers on public endpoint: HSTS + nosniff | both present |
+| S4 | Cedar deny-by-default proven in CI (mutation-style) | regression test green (test_group_context_reaches_cedar + default-deny) |
+| S5 | Secrets: no plaintext credentials in repo or image layers | verified |
+
+## Q — Qualitative (checklist, each signed with evidence)
+
+| id | Gate | Evidence form |
+|----|------|---------------|
+| Q1 | Zero-touch deploy: fresh stack → ready with no human steps | scripted run log |
+| Q2 | Runbook current: cutover + ops runbook reflect reality | doc + commit |
+| Q3 | UI renders correctly at 375 / 768 / 1280 px, no overlap, no console errors | Playwright screenshots |
+| Q4 | Data migration path proven end-to-end (ocis copy) | sync log + checksum spot-checks |
+| Q5 | Core screens keyboard-navigable, labels present (a11y smoke) | Playwright audit excerpt |
+| Q6 | Agent operability: every admin operation doable via API/CLI (no UI-only admin) | operation list exercised |
+
+## Acceptance protocol
+
+1. Run `ferro-readiness.py full` — all F/P/S gates green in one run.
+2. R-gates verified against the running estate (smoke + restic + B2).
+3. Q-gates signed off with evidence links in this file's scoreboard.
+4. Scoreboard appended below with date + probe version.
+
+## Scoreboard
+
+(append: date | probe version | F/P/S/R pass counts | Q sign-offs)
