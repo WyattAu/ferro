@@ -222,6 +222,16 @@ impl CedarAuthorizer {
                         RestrictedExpression::new_bool(v.as_bool()?)
                     } else if v.is_number() {
                         RestrictedExpression::new_long(v.as_i64()?)
+                    } else if let Some(arr) = v.as_array() {
+                        // String arrays become Cedar Sets — group claims
+                        // (context.groups) arrive this way. A non-string
+                        // element would silently truncate the set, so a
+                        // mixed array is rejected instead.
+                        let items: Option<Vec<RestrictedExpression>> = arr
+                            .iter()
+                            .map(|x| x.as_str().map(|s| RestrictedExpression::new_string(s.to_string())))
+                            .collect();
+                        RestrictedExpression::new_set(items?)
                     } else {
                         return None;
                     };
@@ -913,6 +923,66 @@ mod tests {
             "default policy failed validation: {diagnostics:?}"
         );
     }
+
+    /// Regression: group-valued context (JWT `groups` claim → JSON array)
+    /// was silently DROPPED by the context builder (only scalars were
+    /// mapped), so the auto-generated `context.groups.contains("ferro-admin")`
+    /// policy evaluated against a missing attribute and every non-admin
+    /// was denied with an empty reason. The array must become a Cedar Set.
+    #[tokio::test]
+    async fn test_group_context_reaches_cedar() {
+        let authorizer = CedarAuthorizer::new().unwrap();
+        let policies = generate_auto_policies("admin-sub", &[]);
+        authorizer.load_policies(&policies).await.unwrap();
+
+        let groups_ctx = serde_json::json!({
+            "ip": "10.0.0.1",
+            "method": "GET",
+            "resource": "/api/preferences",
+            "sub": "user-sub",
+            "path": "/api/preferences",
+            "groups": ["ferro-admin"],
+            "is_own_home": false,
+        });
+        let decision = authorizer
+            .is_authorized(&common::auth::AuthRequest {
+                principal: "user-sub".to_string(),
+                action: "read".to_string(),
+                resource: "/api/preferences".to_string(),
+                context: groups_ctx,
+            })
+            .await
+            .unwrap();
+        assert!(
+            matches!(decision, common::auth::AuthDecision::Allow { .. }),
+            "group-member must be allowed via context.groups: {decision:?}"
+        );
+
+        // Without the group the same request must stay denied.
+        let no_groups_ctx = serde_json::json!({
+            "ip": "10.0.0.1",
+            "method": "GET",
+            "resource": "/api/preferences",
+            "sub": "user-sub",
+            "path": "/api/preferences",
+            "groups": [],
+            "is_own_home": false,
+        });
+        let decision = authorizer
+            .is_authorized(&common::auth::AuthRequest {
+                principal: "user-sub".to_string(),
+                action: "read".to_string(),
+                resource: "/api/preferences".to_string(),
+                context: no_groups_ctx,
+            })
+            .await
+            .unwrap();
+        assert!(
+            matches!(decision, common::auth::AuthDecision::Deny { .. }),
+            "non-member must stay denied: {decision:?}"
+        );
+    }
+
     /// TV-AUTHZ-005 (THM-AUTHZ-SINGLE-LANGUAGE / THM-AUTHZ-HOME-RULE):
     /// the is_own_home context fact + generated policy reproduce the OLD
     /// Rust bypass's decisions exactly, including prefix-collision cases.
