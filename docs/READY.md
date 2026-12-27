@@ -71,4 +71,7 @@ declaration expires when any gate regresses.
 
 ## Scoreboard
 
-(append: date | probe version | F/P/S/R pass counts | Q sign-offs)
+| Date | Probe | Result | Notes |
+|------|-------|--------|-------|
+| 2026-12-27 | v1 (ferro-readiness.py) | F 7/7 (F8 pending), P 4/4 measured (P3 pending), S 3/3, R2/R3 in flight, R6 soak pending | Q3+Q5 PASS (3 viewports, 0 unlabeled controls, screenshots /tmp/opencode/ferro-q3-*.png); Q1 evidenced (deploys ran unattended all day); Q4 BLOCKED (ocis 16.6G orphaned — see infra ledger); Q6 evidenced (all admin ops via API/CLI this session). Product bugs found+fixed by the gate: group-context drop (0bd4de6f), plain-user DAV lockout (0dcd6959). P2 flaky only while the VM is saturated by bulk jobs (crawler storm / unthrottled backup) — passes 1.01s settled. |
+| 2026-12-26 | v0 (ad-hoc e2e scripts) | infra+auth chain verified | pre-contract baseline |

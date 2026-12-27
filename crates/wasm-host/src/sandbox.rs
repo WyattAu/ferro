@@ -1,9 +1,11 @@
 use std::collections::HashMap;
 
+use units::{bytes, limits};
+
 use crate::error::WasmHostError;
 use crate::plugin::ValidationResult;
 
-const MAX_WASM_SIZE: usize = 100 * 1024 * 1024;
+const MAX_WASM_SIZE: usize = 100 * limits::MIB;
 
 /// The import allow-list (THM-PLUGIN-IMPORT-GATE): fixed at host build
 /// time, immutable per instance — the Lean model's declared imports.
@@ -30,7 +32,7 @@ pub struct WasmHostConfig {
 impl Default for WasmHostConfig {
     fn default() -> Self {
         Self {
-            max_memory_bytes: 256 * 1024 * 1024,
+            max_memory_bytes: 256 * bytes::MIB,
             max_execution_time: std::time::Duration::from_secs(30),
             max_instances: 10,
             fuel_enabled: true,
