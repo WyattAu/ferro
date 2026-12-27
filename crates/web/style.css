@@ -999,3 +999,9 @@ button {
   .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .lg\:hidden { display: none; }
 }
+
+/* ---- READY-audit mobile fixes (2026-12-27) ---- */
+/* degenerate full-width input in the header search panel */
+#header-search-input { min-height: 34px; }
+/* brand tagline below the 12px readability floor */
+.text-label { font-size: 0.75rem; }

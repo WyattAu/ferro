@@ -290,7 +290,7 @@ pub fn AudioPlayer() -> impl IntoView {
     let has_tracks = move || !queue.get().is_empty();
 
     view! {
-        <div class="fixed bottom-0 left-0 right-0 z-40">
+        <div class="fixed bottom-0 left-0 right-0 z-40 max-md:hidden">
             // Mini player (collapsed)
             <div class="bg-[var(--bg-surface)] border-t border-[var(--border-default)] shadow-lg">
                 // Progress bar
