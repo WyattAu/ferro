@@ -1,4 +1,5 @@
 use dashmap::DashMap;
+#[cfg(test)]
 use units::bytes;
 use wasmtime::{Engine, Linker, Store, Val};
 
