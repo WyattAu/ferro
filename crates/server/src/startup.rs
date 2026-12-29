@@ -1,5 +1,6 @@
 use crate::AppState;
 use crate::users::UserStoreTrait;
+use axum::serve::ListenerExt;
 use ferro_offline::change_queue::ChangeQueueStore;
 use ferro_server_config::ServerConfig as Cli;
 use tokio_util::sync::CancellationToken;
@@ -719,8 +720,11 @@ pub async fn build_state(cli: &Cli) -> anyhow::Result<AppState> {
             crate::webhooks::load_webhooks_from_db(&conn).unwrap_or_default()
         };
         if !hooks.is_empty() {
-            let mut wh = state.webhooks.write().await;
-            wh.extend(hooks);
+            state.webhooks.rcu(|wh| {
+                let mut next = Vec::clone(wh);
+                next.extend(hooks.iter().cloned());
+                std::sync::Arc::new(next)
+            });
         }
 
         {
@@ -1229,10 +1233,11 @@ pub async fn run_server(state: AppState, cli: &Cli, shutdown_token: Cancellation
     // peer address (throttle-kit 0.4 client-IP resolution; XFF is only
     // honored for configured trusted proxies).
     let server = axum::serve(
-        listener,
+        listener.tap_io(|tcp_stream| {
+            let _ = tcp_stream.set_nodelay(true);
+        }),
         app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
-    .tcp_nodelay(true)
     .with_graceful_shutdown(shutdown_signal(serve_cancel));
 
     match server.await {

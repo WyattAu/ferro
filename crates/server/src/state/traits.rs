@@ -636,7 +636,7 @@ impl ferro_server_api_core::ApiCoreState for AppState {
     fn read_cache(&self) -> &Arc<ferro_server_integrations::read_cache::ReadCache> {
         &self.read_cache
     }
-    fn webhooks(&self) -> &Arc<tokio::sync::RwLock<Vec<ferro_server_api_core::webhooks::WebhookConfig>>> {
+    fn webhooks(&self) -> &Arc<arc_swap::ArcSwap<Vec<ferro_server_api_core::webhooks::WebhookConfig>>> {
         &self.webhooks
     }
     fn webhook_delivery_store(&self) -> &ferro_server_api_core::webhooks::WebhookDeliveryStore {
@@ -677,7 +677,7 @@ impl ferro_server_api_core::ApiCoreState for AppState {
     fn search(&self) -> &Option<Arc<tokio::sync::RwLock<ferro_core::search::SearchEngine>>> {
         &self.search
     }
-    fn search_ranking_config(&self) -> &Arc<tokio::sync::RwLock<ferro_core::search::SearchRankingConfig>> {
+    fn search_ranking_config(&self) -> &Arc<arc_swap::ArcSwap<ferro_core::search::SearchRankingConfig>> {
         &self.search_ranking_config
     }
     fn ai_search(&self) -> &Option<Arc<dyn ferro_server_api_core::AiSearchBridgeTrait>> {
@@ -952,7 +952,7 @@ impl ferro_server_state::ServerState for AppState {
         &self.wasm_runtime
     }
 
-    fn search_ranking_config(&self) -> &Arc<tokio::sync::RwLock<ferro_core::search::SearchRankingConfig>> {
+    fn search_ranking_config(&self) -> &Arc<arc_swap::ArcSwap<ferro_core::search::SearchRankingConfig>> {
         &self.search_ranking_config
     }
 
@@ -1084,7 +1084,7 @@ impl ferro_server_state::ServerState for AppState {
         &self.wopi_office_url
     }
 
-    fn webhooks(&self) -> &Arc<tokio::sync::RwLock<Vec<ferro_server_api_core::webhooks::WebhookConfig>>> {
+    fn webhooks(&self) -> &Arc<arc_swap::ArcSwap<Vec<ferro_server_api_core::webhooks::WebhookConfig>>> {
         &self.webhooks
     }
 

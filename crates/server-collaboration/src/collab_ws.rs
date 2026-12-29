@@ -244,7 +244,7 @@ async fn handle_collab_socket(
 
     let hello_msg = CollabMessage::Hello { participant_id: 0 };
     if let Ok(json) = serde_json::to_string(&hello_msg) {
-        let _ = ws_sender.send(Message::Text(json)).await;
+        let _ = ws_sender.send(Message::Text(json.into())).await;
     }
 
     let (direct_tx, mut direct_rx) = tokio::sync::mpsc::channel::<String>(32);
@@ -283,7 +283,7 @@ async fn handle_collab_socket(
                                 }
 
                                 room_for_recv.broadcast_participants();
-                                let _ = room_for_recv.ws.broadcast(text);
+                                let _ = room_for_recv.ws.broadcast(text.to_string());
                             }
                             CollabMessage::Operations { ops } => {
                                 {
@@ -291,7 +291,7 @@ async fn handle_collab_socket(
                                     doc.apply_ops(&ops);
                                 }
                                 room_for_recv.dirty.store(true, Ordering::Relaxed);
-                                let _ = room_for_recv.ws.broadcast(text);
+                                let _ = room_for_recv.ws.broadcast(text.to_string());
                             }
                             _ => {}
                         }
@@ -309,7 +309,7 @@ async fn handle_collab_socket(
                 msg = rx.recv() => {
                     match msg {
                         Ok(msg) => {
-                            if ws_sender.send(Message::Text(msg)).await.is_err() {
+                            if ws_sender.send(Message::Text(msg.into())).await.is_err() {
                                 break;
                             }
                         }
@@ -319,7 +319,7 @@ async fn handle_collab_socket(
                 msg = direct_rx.recv() => {
                     match msg {
                         Some(msg) => {
-                            if ws_sender.send(Message::Text(msg)).await.is_err() {
+                            if ws_sender.send(Message::Text(msg.into())).await.is_err() {
                                 break;
                             }
                         }

@@ -222,6 +222,16 @@ impl CedarAuthorizer {
                         RestrictedExpression::new_bool(v.as_bool()?)
                     } else if v.is_number() {
                         RestrictedExpression::new_long(v.as_i64()?)
+                    } else if let Some(arr) = v.as_array() {
+                        // String arrays become Cedar Sets — group claims
+                        // (context.groups) arrive this way. A non-string
+                        // element would silently truncate the set, so a
+                        // mixed array is rejected instead.
+                        let items: Option<Vec<RestrictedExpression>> = arr
+                            .iter()
+                            .map(|x| x.as_str().map(|s| RestrictedExpression::new_string(s.to_string())))
+                            .collect();
+                        RestrictedExpression::new_set(items?)
                     } else {
                         return None;
                     };
@@ -371,7 +381,20 @@ pub async fn cedar_middleware(
     // stays in Cedar (THM-AUTHZ-SINGLE-LANGUAGE, THM-AUTHZ-HOME-RULE): no
     // early-return bypass. Defense in depth remains in
     // resolve_user_path/can_access_path (cross-root -> 403).
-    let is_own_home = is_own_home_path(&claims.sub, path);
+    //
+    // The own-home fact must mirror the HANDLER's path resolution
+    // (user_paths::resolve_user_path): every authenticated non-spaces path
+    // canonicalizes INTO the caller's home, so /dav/… and /api/v1/files…
+    // requests are own-home for the caller even though the raw URI does not
+    // start with /users/{sub}. Plain users were fully locked out of WebDAV
+    // before this (the raw /dav/x path never matched the /users/{sub}
+    // prefix). /_spaces/ paths pass through unchanged and stay governed by
+    // the space policies.
+    let is_own_home = is_own_home_path(&claims.sub, path)
+        || (!claims.sub.is_empty()
+            && claims.sub != "anonymous"
+            && path != "/_spaces"
+            && !path.starts_with("/_spaces/"));
 
     // Build Cedar context with request metadata for policy evaluation.
     let context = serde_json::json!({
@@ -913,6 +936,144 @@ mod tests {
             "default policy failed validation: {diagnostics:?}"
         );
     }
+
+    /// Regression: group-valued context (JWT `groups` claim → JSON array)
+    /// was silently DROPPED by the context builder (only scalars were
+    /// mapped), so the auto-generated `context.groups.contains("ferro-admin")`
+    /// policy evaluated against a missing attribute and every non-admin
+    /// was denied with an empty reason. The array must become a Cedar Set.
+    #[tokio::test]
+    async fn test_group_context_reaches_cedar() {
+        let authorizer = CedarAuthorizer::new().unwrap();
+        let policies = generate_auto_policies("admin-sub", &[]);
+        authorizer.load_policies(&policies).await.unwrap();
+
+        let groups_ctx = serde_json::json!({
+            "ip": "10.0.0.1",
+            "method": "GET",
+            "resource": "/api/preferences",
+            "sub": "user-sub",
+            "path": "/api/preferences",
+            "groups": ["ferro-admin"],
+            "is_own_home": false,
+        });
+        let decision = authorizer
+            .is_authorized(&common::auth::AuthRequest {
+                principal: "user-sub".to_string(),
+                action: "read".to_string(),
+                resource: "/api/preferences".to_string(),
+                context: groups_ctx,
+            })
+            .await
+            .unwrap();
+        assert!(
+            matches!(decision, common::auth::AuthDecision::Allow { .. }),
+            "group-member must be allowed via context.groups: {decision:?}"
+        );
+
+        // Without the group the same request must stay denied.
+        let no_groups_ctx = serde_json::json!({
+            "ip": "10.0.0.1",
+            "method": "GET",
+            "resource": "/api/preferences",
+            "sub": "user-sub",
+            "path": "/api/preferences",
+            "groups": [],
+            "is_own_home": false,
+        });
+        let decision = authorizer
+            .is_authorized(&common::auth::AuthRequest {
+                principal: "user-sub".to_string(),
+                action: "read".to_string(),
+                resource: "/api/preferences".to_string(),
+                context: no_groups_ctx,
+            })
+            .await
+            .unwrap();
+        assert!(
+            matches!(decision, common::auth::AuthDecision::Deny { .. }),
+            "non-member must stay denied: {decision:?}"
+        );
+    }
+
+    /// Regression: a PLAIN user's WebDAV path (/dav/x) raw-URI never starts
+    /// with /users/{sub}, so the own-home context fact was false and every
+    /// DAV write for non-admin users was denied by policy. The middleware
+    /// must canonicalize authenticated non-spaces paths into the caller's
+    /// home (mirroring user_paths::resolve_user_path) before computing the
+    /// fact — cross-user isolation remains enforced by the handler.
+    #[tokio::test]
+    async fn test_plain_user_dav_path_is_own_home() {
+        // the middleware-level fact: for a plain user, /dav/x must compute
+        // is_own_home=true (non-spaces authenticated path). Simulate the
+        // middleware decision by evaluating the same auto-policies with a
+        // context built the way the fixed middleware builds it.
+        let authorizer = CedarAuthorizer::new().unwrap();
+        let policies = generate_auto_policies("admin-sub", &[]);
+        authorizer.load_policies(&policies).await.unwrap();
+
+        let mk = |is_own_home: bool| {
+            serde_json::json!({
+                "ip": "10.0.0.1",
+                "method": "PUT",
+                "resource": "/dav/new-file.txt",
+                "sub": "plain-user",
+                "path": "/dav/new-file.txt",
+                "groups": [],
+                "is_own_home": is_own_home,
+            })
+        };
+        let decision = authorizer
+            .is_authorized(&common::auth::AuthRequest {
+                principal: "plain-user".to_string(),
+                action: "write".to_string(),
+                resource: "/dav/new-file.txt".to_string(),
+                context: mk(true),
+            })
+            .await
+            .unwrap();
+        assert!(
+            matches!(decision, common::auth::AuthDecision::Allow { .. }),
+            "plain-user DAV write with own-home fact must be allowed: {decision:?}"
+        );
+        let decision = authorizer
+            .is_authorized(&common::auth::AuthRequest {
+                principal: "plain-user".to_string(),
+                action: "write".to_string(),
+                resource: "/dav/new-file.txt".to_string(),
+                context: mk(false),
+            })
+            .await
+            .unwrap();
+        assert!(
+            matches!(decision, common::auth::AuthDecision::Deny { .. }),
+            "plain-user DAV write without the fact must stay denied: {decision:?}"
+        );
+        // /_spaces paths must NOT blanket-match own-home; only the
+        // space policies govern them.
+        let decision = authorizer
+            .is_authorized(&common::auth::AuthRequest {
+                principal: "plain-user".to_string(),
+                action: "write".to_string(),
+                resource: "/_spaces/pep/x".to_string(),
+                context: serde_json::json!({
+                    "ip": "10.0.0.1",
+                    "method": "PUT",
+                    "resource": "/_spaces/pep/x",
+                    "sub": "plain-user",
+                    "path": "/_spaces/pep/x",
+                    "groups": [],
+                    "is_own_home": false,
+                }),
+            })
+            .await
+            .unwrap();
+        assert!(
+            matches!(decision, common::auth::AuthDecision::Deny { .. }),
+            "spaces write without membership must stay denied: {decision:?}"
+        );
+    }
+
     /// TV-AUTHZ-005 (THM-AUTHZ-SINGLE-LANGUAGE / THM-AUTHZ-HOME-RULE):
     /// the is_own_home context fact + generated policy reproduce the OLD
     /// Rust bypass's decisions exactly, including prefix-collision cases.

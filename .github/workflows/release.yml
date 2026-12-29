@@ -188,6 +188,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
+      attestations: write
+      id-token: write
       contents: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -196,6 +198,11 @@ jobs:
       - uses: actions/download-artifact@f44cd7b40bfd40b6aa1cc1b9b5b7bf03d3c67110 # v4.1.0
         with:
           path: artifacts
+      - name: Attest artifact provenance (OMNI-CORE 11h/11j)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # estate canonical pin
+        with:
+          subject-path: |
+            artifacts/**/*
       - name: Create release
         uses: softprops/action-gh-release@c95fe1489396fe8a9eb87c0abf8aa5b2ef267fda # v2.2.1
         with:

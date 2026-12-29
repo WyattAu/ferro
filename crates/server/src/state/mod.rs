@@ -45,7 +45,9 @@ pub struct AppState {
     /// Path to cedar_space_members.json — rewritten by the admin members API.
     pub space_members_file: Option<std::path::PathBuf>,
     pub search: Option<Arc<tokio::sync::RwLock<SearchEngine>>>,
-    pub search_ranking_config: Arc<tokio::sync::RwLock<SearchRankingConfig>>,
+    /// Read-mostly search ranking tunables: read on every query, swapped
+    /// whole by the admin config API (arc-swap, wait-free readers).
+    pub search_ranking_config: Arc<arc_swap::ArcSwap<SearchRankingConfig>>,
     pub ai_search: Option<Arc<crate::ai_search::AiSearchBridge>>,
     /// AI search bridge as trait object for api-core compatibility.
     pub ai_search_bridge: Option<Arc<dyn ferro_server_api_core::AiSearchBridgeTrait>>,
@@ -92,7 +94,9 @@ pub struct AppState {
     /// Storage operation counters: index 0 = PUT, 1 = GET, 2 = DELETE, 3 = LIST, 4 = COPY, 5 = MOVE.
     pub storage_op_counts: Arc<[std::sync::atomic::AtomicU64; 6]>,
     pub sync_clock: Arc<std::sync::atomic::AtomicU64>,
-    pub webhooks: Arc<tokio::sync::RwLock<Vec<ferro_server_api_core::webhooks::WebhookConfig>>>,
+    /// Read-mostly webhook subscriptions: read per dispatched event,
+    /// swapped whole on webhook CRUD (arc-swap, wait-free readers).
+    pub webhooks: Arc<arc_swap::ArcSwap<Vec<ferro_server_api_core::webhooks::WebhookConfig>>>,
     pub thumbnail_size: u32,
     pub thumbnail_cache: Arc<dyn ferro_server_storage_ops::ThumbnailCacheTrait>,
     pub data_dir: Option<String>,
@@ -250,7 +254,7 @@ impl AppState {
             admin_sub: None,
             space_members_file: None,
             search: None,
-            search_ranking_config: Arc::new(tokio::sync::RwLock::new(SearchRankingConfig::default())),
+            search_ranking_config: Arc::new(arc_swap::ArcSwap::from_pointee(SearchRankingConfig::default())),
             ai_search: None,
             ai_search_bridge: None,
             wasm_runtime: None,
@@ -293,7 +297,7 @@ impl AppState {
             request_status_counts: Arc::new(std::array::from_fn(|_| std::sync::atomic::AtomicU64::new(0))),
             storage_op_counts: Arc::new(std::array::from_fn(|_| std::sync::atomic::AtomicU64::new(0))),
             sync_clock: Arc::new(std::sync::atomic::AtomicU64::new(1)),
-            webhooks: Arc::new(tokio::sync::RwLock::new(Vec::new())),
+            webhooks: Arc::new(arc_swap::ArcSwap::from_pointee(Vec::new())),
             data_dir: None,
             thumbnail_size: 256,
             thumbnail_cache: Arc::new(crate::thumbnail_cache::ThumbnailCache::noop()),

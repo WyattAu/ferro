@@ -76,7 +76,7 @@ pub trait ServerState: Send + Sync + Clone + 'static {
     fn startup_complete(&self) -> &Arc<AtomicBool>;
     fn audit_log(&self) -> &Arc<dyn AuditLogTrait>;
     fn wasm_runtime(&self) -> &Option<Arc<ferro_core::wasm::WasmWorkerRuntime>>;
-    fn search_ranking_config(&self) -> &Arc<tokio::sync::RwLock<ferro_core::search::SearchRankingConfig>>;
+    fn search_ranking_config(&self) -> &Arc<arc_swap::ArcSwap<ferro_core::search::SearchRankingConfig>>;
     fn presigned_generator(&self) -> &Option<Arc<dyn ferro_core::presigned::PresignedUrlGenerator>>;
     fn ws_manager(&self) -> &Arc<ferro_server_api_core::ws::WsManager>;
     fn calendar_store(&self) -> &Arc<dyn ferro_dav::store::CalendarStore>;
@@ -133,7 +133,7 @@ pub trait ServerState: Send + Sync + Clone + 'static {
     fn wopi_office_url(&self) -> &str;
 
     // Webhooks
-    fn webhooks(&self) -> &Arc<tokio::sync::RwLock<Vec<ferro_server_api_core::webhooks::WebhookConfig>>>;
+    fn webhooks(&self) -> &Arc<arc_swap::ArcSwap<Vec<ferro_server_api_core::webhooks::WebhookConfig>>>;
     fn webhook_delivery_store(&self) -> &ferro_server_api_core::webhooks::WebhookDeliveryStore;
 
     // Email

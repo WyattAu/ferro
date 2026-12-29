@@ -449,8 +449,8 @@ pub fn Header() -> impl IntoView {
                 </div>
             </div>
 
-            <div style:display=move || if show_search.get() { "block" } else { "none" } class="border-t bg-[var(--bg-base)] px-6 py-3 max-w-7xl mx-auto slide-up">
-                <div class="flex items-center gap-2 mb-2">
+            <div style:display=move || if show_search.get() { "block" } else { "none" } class="border-t w-full bg-[var(--bg-base)] px-6 py-3 max-w-7xl mx-auto slide-up">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
                     <label for="header-search-input" class="sr-only">{t!("search.aria_label")}</label>
                     <div class="relative flex-1">
                         <input

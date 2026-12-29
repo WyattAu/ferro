@@ -806,7 +806,7 @@ mod tests {
         use tower::ServiceExt;
 
         let app = axum::Router::new()
-            .route("/dav/*path", axum::routing::get(|| async { "ok" }))
+            .route("/dav/{*path}", axum::routing::get(|| async { "ok" }))
             .layer(axum::middleware::from_fn(
                 |req: axum::http::Request<axum::body::Body>, next: axum::middleware::Next| async move {
                     auth_middleware(None, req, next).await

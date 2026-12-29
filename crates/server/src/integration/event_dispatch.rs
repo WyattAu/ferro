@@ -37,13 +37,13 @@ pub async fn publish_file_modified(
 }
 
 struct WebhookBusHandler {
-    webhooks: Arc<tokio::sync::RwLock<Vec<crate::webhooks::WebhookConfig>>>,
+    webhooks: Arc<arc_swap::ArcSwap<Vec<crate::webhooks::WebhookConfig>>>,
     delivery_store: crate::webhooks::WebhookDeliveryStore,
 }
 
 impl WebhookBusHandler {
     fn new(
-        webhooks: Arc<tokio::sync::RwLock<Vec<crate::webhooks::WebhookConfig>>>,
+        webhooks: Arc<arc_swap::ArcSwap<Vec<crate::webhooks::WebhookConfig>>>,
         delivery_store: crate::webhooks::WebhookDeliveryStore,
     ) -> Self {
         Self {

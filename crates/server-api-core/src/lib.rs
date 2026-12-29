@@ -49,7 +49,7 @@ pub trait ApiCoreState: Clone + Send + Sync + 'static {
     // events
     fn ws_manager(&self) -> &Arc<ws::WsManager>;
     fn read_cache(&self) -> &Arc<ferro_server_integrations::read_cache::ReadCache>;
-    fn webhooks(&self) -> &Arc<tokio::sync::RwLock<Vec<webhooks::WebhookConfig>>>;
+    fn webhooks(&self) -> &Arc<arc_swap::ArcSwap<Vec<webhooks::WebhookConfig>>>;
     fn webhook_delivery_store(&self) -> &webhooks::WebhookDeliveryStore;
     fn email_config(&self) -> &email::EmailConfig;
     fn push_notification_store(
@@ -75,7 +75,7 @@ pub trait ApiCoreState: Clone + Send + Sync + 'static {
     fn outbox(&self) -> Option<Arc<common::outbox::Outbox>> {
         None
     }
-    fn search_ranking_config(&self) -> &Arc<tokio::sync::RwLock<ferro_core::search::SearchRankingConfig>>;
+    fn search_ranking_config(&self) -> &Arc<arc_swap::ArcSwap<ferro_core::search::SearchRankingConfig>>;
     fn ai_search(&self) -> &Option<Arc<dyn AiSearchBridgeTrait>>;
     fn lock_manager(&self) -> &Arc<dyn common::storage::LockManagerTrait>;
     fn preferences(&self) -> &Arc<dyn search::PreferenceStore>;

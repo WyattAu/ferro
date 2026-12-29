@@ -38,10 +38,7 @@ pub async fn handle_search<S: ApiCoreState>(
     let limit = params.limit.unwrap_or(50).min(100);
     let offset = params.offset.unwrap_or(0);
 
-    let ranking_config = {
-        let cfg = state.search_ranking_config().read().await;
-        cfg.clone()
-    };
+    let ranking_config = state.search_ranking_config().load_full();
 
     // ACL scoping (YP-SEARCH-RETRIEVAL-001, THM-SEARCH-AUTHZ): every search is
     // owner-scoped unless the principal holds the admin group. The filter is
@@ -235,7 +232,7 @@ pub async fn handle_search<S: ApiCoreState>(
 }
 
 pub async fn handle_get_search_config<S: ApiCoreState>(State(state): State<S>) -> Response {
-    let config = state.search_ranking_config().read().await;
+    let config = state.search_ranking_config().load_full();
     (
         StatusCode::OK,
         axum::Json(serde_json::to_value(&*config).unwrap_or_default()),
@@ -247,25 +244,29 @@ pub async fn handle_update_search_config<S: ApiCoreState>(
     State(state): State<S>,
     axum::Json(body): axum::Json<serde_json::Value>,
 ) -> Response {
-    let mut config = state.search_ranking_config().write().await;
-    if let Some(v) = body.get("file_name_boost").and_then(|v| v.as_f64()) {
-        config.file_name_boost = v;
-    }
-    if let Some(v) = body.get("path_boost").and_then(|v| v.as_f64()) {
-        config.path_boost = v;
-    }
-    if let Some(v) = body.get("content_boost").and_then(|v| v.as_f64()) {
-        config.content_boost = v;
-    }
-    if let Some(v) = body.get("recent_file_boost").and_then(|v| v.as_f64()) {
-        config.recent_file_boost = v;
-    }
-    if let Some(v) = body.get("recent_file_threshold_days").and_then(|v| v.as_u64()) {
-        config.recent_file_threshold_days = v;
-    }
-    if let Some(v) = body.get("document_type_boost").and_then(|v| v.as_f64()) {
-        config.document_type_boost = v;
-    }
+    state.search_ranking_config().rcu(|config| {
+        let mut config = (**config).clone();
+        if let Some(v) = body.get("file_name_boost").and_then(|v| v.as_f64()) {
+            config.file_name_boost = v;
+        }
+        if let Some(v) = body.get("path_boost").and_then(|v| v.as_f64()) {
+            config.path_boost = v;
+        }
+        if let Some(v) = body.get("content_boost").and_then(|v| v.as_f64()) {
+            config.content_boost = v;
+        }
+        if let Some(v) = body.get("recent_file_boost").and_then(|v| v.as_f64()) {
+            config.recent_file_boost = v;
+        }
+        if let Some(v) = body.get("recent_file_threshold_days").and_then(|v| v.as_u64()) {
+            config.recent_file_threshold_days = v;
+        }
+        if let Some(v) = body.get("document_type_boost").and_then(|v| v.as_f64()) {
+            config.document_type_boost = v;
+        }
+        Arc::new(config)
+    });
+    let config = state.search_ranking_config().load_full();
     let response = serde_json::to_value(&*config).unwrap_or_default();
     (StatusCode::OK, axum::Json(response)).into_response()
 }

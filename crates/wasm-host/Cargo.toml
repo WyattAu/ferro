@@ -12,6 +12,7 @@ dashmap = "6"
 sha2 = { workspace = true }
 thiserror = { workspace = true }
 hex = "0.4"
+units-kit = "0.2"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

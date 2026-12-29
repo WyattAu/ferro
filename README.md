@@ -5,6 +5,15 @@ Self-hosted storage orchestrator. Rust. WebDAV. Content-addressable. WASM-extend
 [![CI](https://github.com/WyattAu/ferro/actions/workflows/ci.yml/badge.svg)](https://github.com/WyattAu/ferro/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%203.0-blue.svg)](LICENSE)
 
+## Why ferro?
+
+Nextcloud-class file platform without the PHP stack: a single Rust server with content-addressable storage, first-class WebDAV/CalDAV compatibility for the clients you already use, and WASM workers for server-side file processing.
+
+- **Lightweight core** — one static binary, SQLite WAL persistence, no external database required
+- **Compatible by default** — point existing WebDAV/CalDAV clients at it; WOPI works with Collabora/OnlyOffice
+- **Extensible in WASM** — resize, convert, transcode, OCR, watermark via sandboxed workers
+- **Storage your way** — local, S3, GCS, Azure backends behind one content-addressed layer with dedup
+
 ## Architecture
 
 73-crate Rust workspace (edition 2024, MSRV 1.92, toolchain 1.95.0). Axum web framework. SQLite WAL for persistence. Content-addressable storage with SHA-256 deduplication.

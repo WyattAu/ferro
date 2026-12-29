@@ -1,4 +1,6 @@
 use dashmap::DashMap;
+#[cfg(test)]
+use units::bytes;
 use wasmtime::{Engine, Linker, Store, Val};
 
 use crate::api::add_host_functions;
@@ -192,7 +194,7 @@ mod tests {
     #[test]
     fn test_host_creation_custom_config() {
         let config = WasmHostConfig {
-            max_memory_bytes: 128 * 1024 * 1024,
+            max_memory_bytes: 128 * bytes::MIB,
             max_execution_time: std::time::Duration::from_secs(10),
             max_instances: 5,
             fuel_enabled: true,
@@ -200,7 +202,7 @@ mod tests {
             ..Default::default()
         };
         let host = WasmHost::new(config).expect("failed to create host");
-        assert_eq!(host.config().max_memory_bytes, 128 * 1024 * 1024);
+        assert_eq!(host.config().max_memory_bytes, 128 * bytes::MIB);
         assert_eq!(host.config().max_instances, 5);
         assert!(host.config().fuel_enabled);
         assert_eq!(host.config().fuel_limit, 500_000_000);
