@@ -88,6 +88,11 @@ tracked): home-folder row shows the storage UUID name; search panel
 open-by-default; 2 residual 401s (token boot race in other components);
 drag-drop-only upload hint.
 
+**Sync interim verified (2026-12-29)**: `SimpleInfrastructureStack/ops/
+hosting/ferro-sync-session.sh` — token mint + WebDAV mirror, round-trip
+3/3 byte-identical. rclone blocked on OIDC-mode API keys (feature gap:
+api-keys handler requires simple-auth UserInfo; build tracked).
+
 **Vantage note (2026-12-29)**: the workstation's wireless path flapped 000s
 during smoke/probe runs — the LAN-vantage run (`--lan`, on services01)
 measured the estate cleanly: **F1 10/10 p95=0.34s, F2 4/4, F3 5/5, F4/F5/F6
