@@ -475,11 +475,25 @@ pub fn response_require_password_change() -> axum::response::Response {
 }
 
 fn extract_client_ip(req: &axum::http::Request<axum::body::Body>) -> String {
-    req.headers()
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
-        .map_or_else(|| "unknown".to_string(), |s| s.trim().to_string())
+    // Prefer X-Forwarded-For (behind the reverse proxy). Fall back to the
+    // DIRECT socket address: without this, every LAN/loopback caller shared
+    // one "unknown" lockout bucket (which fails is_private_ip) and could be
+    // collectively locked out by a single client's failures.
+    if let Some(xff) = req.headers().get("x-forwarded-for").and_then(|v| v.to_str().ok()) {
+        if let Some(first) = xff.split(',').next() {
+            let ip = first.trim().to_string();
+            if !ip.is_empty() {
+                return ip;
+            }
+        }
+    }
+    if let Some(info) = req
+        .extensions()
+        .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+    {
+        return info.0.ip().to_string();
+    }
+    "unknown".to_string()
 }
 
 fn extract_username(req: &axum::http::Request<axum::body::Body>) -> Option<String> {
