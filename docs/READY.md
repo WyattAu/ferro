@@ -77,6 +77,16 @@ declaration expires when any gate regresses.
 | 2026-12-27 | v1 | **13/13 PASS** (F1–F7, P1/P2/P4/P5, S1/S3) | F8 separately evidenced: graceful restart, file count 13251 unchanged, sqlite integrity ok with WAL replay (38/38 tables). R2: first estate snapshot ef5630b8 proven + ocis-recovered snapshot 0b93544a (12.5 GiB); R3 armed (B2 services01 repo initialized, nightly copy from 04:33); R4 evidenced (healthcheck observed failing during bad deploys); R5 evidenced (tag rollback exercised twice); R6 soak in flight (RSS 119→508→853 MiB under active use — soak will judge). Q3+Q5 PASS (3 viewports, 0 unlabeled controls); Q1 evidenced (all deploys unattended); Q6 evidenced (all admin ops via API/CLI). Q4 data landed: ocis recovery 11,726 files sha1-verified + 9,404 files / 4,571 MiB imported into ferro, 0 failures — final placement into wyatt's account = UI move. |
 | 2026-12-26 | v0 (ad-hoc e2e scripts) | infra+auth chain verified | pre-contract baseline; product bugs found+fixed: group-context drop (0bd4de6f), plain-user DAV lockout (0dcd6959) |
 
+**Scoping decision (2026-12-29, operator)**: ferro scoped to the FILE
+PLATFORM — the v0.5-depth app suite (calendar/contacts/notes/tasks/chat/
+photos/mail/whiteboard) hidden from navigation (APPS_SUITE_PATHS in
+navigation.rs; routes stay URL-reachable; flip APPS_SUITE_ENABLED to
+re-expose). Verified at 375px post-deploy: 0 tiny targets/fonts, no
+overflow, header in-flow, search stacked. Known mobile nits (non-blocking,
+tracked): home-folder row shows the storage UUID name; search panel
+open-by-default; 2 residual 401s (token boot race in other components);
+drag-drop-only upload hint.
+
 **Vantage note (2026-12-29)**: the workstation's wireless path flapped 000s
 during smoke/probe runs — the LAN-vantage run (`--lan`, on services01)
 measured the estate cleanly: **F1 10/10 p95=0.34s, F2 4/4, F3 5/5, F4/F5/F6
