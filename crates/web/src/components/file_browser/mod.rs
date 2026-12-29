@@ -99,7 +99,17 @@ pub fn FileBrowser(initial_path: String) -> impl IntoView {
     let (rename_source, set_rename_source) = signal(String::new());
     let (rename_new_name, set_rename_new_name) = signal(String::new());
 
+    // Boot-time preference load — gated on the session token: the first
+    // render happens before auth completes, and unauthenticated calls here
+    // 401 (and count toward the server-side brute-force lockout).
     Effect::new(move |_| {
+        let auth_ready = crate::auth::use_auth_state()
+            .access_token()
+            .get()
+            .is_some();
+        if !auth_ready {
+            return;
+        }
         spawn_local(async move {
             if let Ok(prefs) = api::get_preferences().await {
                 set_view_mode.set(ViewMode::from_str(&prefs.view_mode));

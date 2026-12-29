@@ -86,6 +86,29 @@ pub fn NavigationSidebar() -> impl IntoView {
         ),
     ];
 
+    // The app suite (calendar/contacts/notes/tasks/chat/photos/mail/
+    // whiteboard) is at v0.5 depth — hidden from navigation until the
+    // implementations reach daily-driver quality (READY audit 2026-12-29).
+    // The routes remain reachable by URL; flip to re-expose.
+    const APPS_SUITE_PATHS: [&str; 8] = [
+        "/ui/calendar",
+        "/ui/contacts",
+        "/ui/notes",
+        "/ui/tasks",
+        "/ui/chat",
+        "/ui/photos",
+        "/ui/mail",
+        "/ui/whiteboard",
+    ];
+    let nav_items: Vec<(&str, &str, &str)> = if cfg!(feature = "apps-suite") {
+        nav_items
+    } else {
+        nav_items
+            .into_iter()
+            .filter(|(path, _, _)| !APPS_SUITE_PATHS.contains(path))
+            .collect()
+    };
+
     let close_mobile = move |_| set_mobile_open.set(false);
 
     view! {
