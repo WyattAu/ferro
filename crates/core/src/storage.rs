@@ -351,4 +351,66 @@ mod tests {
         assert!(meta.is_collection);
         assert!(engine.exists("/docs").await.unwrap());
     }
+
+    /// The parent→children listing index must stay consistent through every
+    /// mutation: put/delete/copy/move/collection, incl. root-level entries.
+    #[tokio::test]
+    async fn test_listing_index_tracks_mutations() {
+        let engine = InMemoryStorageEngine::new();
+        engine.create_collection("/docs", "user1").await.unwrap();
+        engine.put("/docs/a.txt", Bytes::from("a"), "user1").await.unwrap();
+        engine.put("/docs/b.txt", Bytes::from("b"), "user1").await.unwrap();
+        engine.put("/top.txt", Bytes::from("t"), "user1").await.unwrap();
+        engine.create_collection("/docs/sub", "user1").await.unwrap();
+        engine
+            .put("/docs/sub/deep.txt", Bytes::from("d"), "user1")
+            .await
+            .unwrap();
+
+        // Depth-1 listing: direct children only, sorted.
+        let docs = engine.list("/docs").await.unwrap();
+        let paths: Vec<&str> = docs.iter().map(|m| m.path.as_str()).collect();
+        assert_eq!(paths, ["/docs/a.txt", "/docs/b.txt", "/docs/sub"]);
+
+        // Root listing (dir key "/").
+        let root = engine.list("/").await.unwrap();
+        let root_paths: Vec<&str> = root.iter().map(|m| m.path.as_str()).collect();
+        assert_eq!(root_paths, ["/docs", "/top.txt"]);
+
+        // Depth-limited recursive listing: max_depth 1 → children, 2 → +grandchildren.
+        let shallow = engine.list_all("/docs", 1).await.unwrap();
+        assert_eq!(shallow.len(), 3, "depth 1 excludes grandchildren");
+        let deep = engine.list_all("/docs", 2).await.unwrap();
+        assert_eq!(deep.len(), 4, "depth 2 includes grandchildren");
+
+        // Delete removes from the index (not a phantom row).
+        engine.delete("/docs/a.txt").await.unwrap();
+        assert_eq!(engine.list("/docs").await.unwrap().len(), 2);
+
+        // Move relocates in the index: src gone, dst listed under /archive.
+        engine.move_path("/docs/b.txt", "/archive/b.txt").await.unwrap();
+        assert!(
+            engine
+                .list("/docs")
+                .await
+                .unwrap()
+                .iter()
+                .all(|m| m.path != "/docs/b.txt")
+        );
+        let archive = engine.list("/archive").await.unwrap();
+        assert_eq!(archive.len(), 1);
+        assert_eq!(archive[0].path, "/archive/b.txt");
+
+        // Copy adds a sibling in the destination dir.
+        engine.copy("/docs/sub/deep.txt", "/docs/copy.txt").await.unwrap();
+        // Depth-1 children of /docs: sub (collection) + copy.txt. deep.txt is
+        // a grandchild (under sub) and must NOT appear at depth 1.
+        let docs = engine.list("/docs").await.unwrap();
+        let doc_paths: Vec<&str> = docs.iter().map(|m| m.path.as_str()).collect();
+        assert_eq!(doc_paths, ["/docs/copy.txt", "/docs/sub"]);
+
+        // Overwrite does not duplicate the child entry.
+        engine.put("/docs/copy.txt", Bytes::from("x2"), "user1").await.unwrap();
+        assert_eq!(engine.list("/docs").await.unwrap().len(), 2);
+    }
 }
