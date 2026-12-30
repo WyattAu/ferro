@@ -9,6 +9,10 @@ fn bench_upload_throughput(c: &mut Criterion) {
     let rt = Runtime::new().unwrap();
     let mut group = c.benchmark_group("upload_throughput");
 
+    // Router + state built once; the timed section is the upload work only.
+    let state = create_test_app_state();
+    let app = create_test_router(state);
+
     let sizes: &[usize] = &[1024, 1024 * 1024, 10 * 1024 * 1024];
     let size_labels: &[&str] = &["1KB", "1MB", "10MB"];
 
@@ -19,8 +23,6 @@ fn bench_upload_throughput(c: &mut Criterion) {
         group.bench_with_input(BenchmarkId::new("sequential", label), size, |b, _| {
             b.iter(|| {
                 rt.block_on(async {
-                    let state = create_test_app_state();
-                    let app = create_test_router(state);
                     make_request(&app, "PUT", "/bench.txt", body.clone()).await;
                 })
             })
@@ -33,8 +35,6 @@ fn bench_upload_throughput(c: &mut Criterion) {
                 group.bench_with_input(bench_id, &(size, clients), |b, _| {
                     b.iter(|| {
                         rt.block_on(async {
-                            let state = create_test_app_state();
-                            let app = create_test_router(state);
                             let mut handles = Vec::with_capacity(clients);
                             for i in 0..clients {
                                 let app_clone = app.clone();
@@ -60,17 +60,20 @@ fn bench_download_throughput(c: &mut Criterion) {
     let rt = Runtime::new().unwrap();
     let mut group = c.benchmark_group("download_throughput");
 
+    // Router + state built once; fixture files are created in untimed setup.
+    let state = create_test_app_state();
+    let app = create_test_router(state.clone());
+
     let sizes: &[usize] = &[1024, 1024 * 1024, 10 * 1024 * 1024];
     let size_labels: &[&str] = &["1KB", "1MB", "10MB"];
 
     for (size, label) in sizes.iter().zip(size_labels.iter()) {
         // Sequential download
         group.bench_with_input(BenchmarkId::new("sequential", label), size, |b, &size| {
+            // Setup (untimed): create the file once, then measure repeated GETs.
+            rt.block_on(create_test_file(&state, "/bench.txt", size));
             b.iter(|| {
                 rt.block_on(async {
-                    let state = create_test_app_state();
-                    create_test_file(&state, "/bench.txt", size).await;
-                    let app = create_test_router(state);
                     make_request(&app, "GET", "/bench.txt", Bytes::new()).await;
                 })
             })
@@ -80,14 +83,13 @@ fn bench_download_throughput(c: &mut Criterion) {
         if *size <= 1024 * 1024 {
             for &clients in &[10usize, 50, 100] {
                 let bench_id = BenchmarkId::new(format!("concurrent_{}clients", clients), label);
-                group.bench_with_input(bench_id, &(size, clients), |b, &(size, clients)| {
+                group.bench_with_input(bench_id, &(size, clients), |b, &(_, clients)| {
+                    // Setup (untimed): create the per-client fixture files once.
+                    for i in 0..clients {
+                        rt.block_on(create_test_file(&state, &format!("/bench_{}.txt", i), *size));
+                    }
                     b.iter(|| {
                         rt.block_on(async {
-                            let state = create_test_app_state();
-                            for i in 0..clients {
-                                create_test_file(&state, &format!("/bench_{}.txt", i), *size).await;
-                            }
-                            let app = create_test_router(state);
                             let mut handles = Vec::with_capacity(clients);
                             for i in 0..clients {
                                 let app_clone = app.clone();
