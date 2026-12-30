@@ -786,7 +786,7 @@ pub async fn wopi_issue_token(
         );
     }
 
-    let expires = chrono::Utc::now().timestamp() + (8 * 3600);
+    let expires = chrono::Utc::now().timestamp() + (8 * units::time::SECS_PER_HOUR as i64);
     // Scope: `edit` (default, backward compatible) or `view`. View sessions get
     // read-only CheckFileInfo and cannot PutFile/LOCK (THM-WOPI-SCOPE).
     let scope = params

@@ -6,12 +6,14 @@ use serde::{Deserialize, Serialize};
 
 use ferro_server_security_middleware::api_error::ApiError;
 
+use units::bytes::MIB;
+
 pub use ferro_server_storage_ops::api::{
     CopyMoveResponse, FileEntryJson, ListFilesParams, ListFilesResponse, MkdirResponse, PutFileResponse,
     copy_file_impl, list_files_impl, mkdir_impl, move_file_rest_impl, normalize_api_path,
 };
 
-const READ_CACHE_FILE_SIZE_LIMIT: u64 = 10 * 1024 * 1024;
+const READ_CACHE_FILE_SIZE_LIMIT: u64 = 10 * MIB;
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
 pub struct AuthInfoResponse {

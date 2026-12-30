@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- **units-kit adoption** (147 unit-literal sites): binary-bytes and secs-per-day constants now imported from the estate's `units-kit` crate instead of hand-rolled literals (estate-wide standard; estate-registries lint track).
+
 
 ### Added
 - **Multi-theme system** (14 themes): Solarized Light/Dark, Nord, Tokyo Night, Dracula, High Contrast, Sepia, Forest, Ocean, Custom. All themes use 60+ CSS custom properties.
@@ -24,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CI matrix**: 24 test configurations (12 individual + 12 combinations).
 
 ### Changed
+- **Unit constants via units-kit**: Adopted `units-kit = "0.2"` (workspace dep) for binary-byte and time scale constants across 16 crates — replaced ~37 literal sites (`10 * 1024 * 1024`, `1_048_576`, `86400`, `3600`, `365 * 24 * 3600`, …) with `units::bytes::*`, `units::limits::*`, and `units::time::*` imports, following the pattern already used in `wasm-host`. Values are identical; behavior unchanged.
 - **Type unification**: DbHandle (19->1), ApiError (9->2), AuditEntry (9->1).
 - **Router routes**: All prefixed with `/ui/` to match browser URL path.
 - **Metadata store**: Converted from async RwLock to DashMap.

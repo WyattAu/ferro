@@ -4,7 +4,9 @@ use std::path::{Path as StdPath, PathBuf};
 use std::sync::{Arc, Mutex};
 use tracing::warn;
 
-const DEFAULT_MAX_BYTES: u64 = 100 * 1024 * 1024;
+use units::bytes::MIB;
+
+const DEFAULT_MAX_BYTES: u64 = 100 * MIB;
 const DEFAULT_MAX_ENTRIES: usize = 10_000;
 
 #[derive(serde::Serialize, serde::Deserialize)]

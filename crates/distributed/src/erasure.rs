@@ -4,9 +4,11 @@ use reed_solomon_erasure::galois_8::Field;
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 
+use units::limits::MIB;
+
 const DEFAULT_DATA_SHARDS: usize = 4;
 const DEFAULT_PARITY_SHARDS: usize = 2;
-const DEFAULT_SHARD_SIZE: usize = 1024 * 1024;
+const DEFAULT_SHARD_SIZE: usize = MIB;
 
 #[derive(Debug, Clone)]
 pub struct ErasureConfig {

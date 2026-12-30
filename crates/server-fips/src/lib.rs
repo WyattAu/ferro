@@ -656,8 +656,8 @@ impl Default for KeyRotationConfig {
     fn default() -> Self {
         Self {
             enabled: true,
-            rotation_interval: std::time::Duration::from_secs(3600), // 1 hour
-            max_key_age: std::time::Duration::from_secs(86400),      // 24 hours
+            rotation_interval: std::time::Duration::from_secs(units::time::SECS_PER_HOUR), // 1 hour
+            max_key_age: std::time::Duration::from_secs(units::time::SECS_PER_DAY),        // 24 hours
         }
     }
 }

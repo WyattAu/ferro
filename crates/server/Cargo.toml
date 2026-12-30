@@ -21,6 +21,7 @@ webauthn = ["ferro-server-security-middleware/webauthn"]
 otel = ["dep:opentelemetry", "dep:opentelemetry-otlp", "dep:opentelemetry_sdk", "dep:tracing-opentelemetry"]
 
 [dependencies]
+units-kit.workspace = true
 sheet-xlsx = "0.1"
 id3-core = "0.3"
 mp4-core = "0.3"

@@ -95,6 +95,20 @@ pub fn FileRow(
     };
 
     let entry_name = entry.name.clone();
+    // The user's home folder is named by the keycloak sub in storage —
+    // display the authenticated user's name instead of the raw UUID.
+    let entry_name = {
+        let auth_state = crate::auth::use_auth_state().clone();
+        let sub = auth_state.user().get().map(|u| u.sub.clone());
+        match (entry.is_collection, sub) {
+            (true, Some(s)) if entry.name == s => auth_state
+                .user()
+                .get()
+                .and_then(|u| u.name.clone().or_else(|| u.email.clone()))
+                .unwrap_or_else(|| entry_name.clone()),
+            _ => entry_name,
+        }
+    };
     let entry_modified = entry.modified_at.clone();
     let entry_size = size.clone();
     let entry_is_collection = entry.is_collection;

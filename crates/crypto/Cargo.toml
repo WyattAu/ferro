@@ -17,6 +17,7 @@ targets = ["x86_64-unknown-linux-gnu"]
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
+units-kit.workspace = true
 thiserror = "2"
 async-trait = "0.1"
 ring = { version = "0.17", optional = true }

@@ -6,9 +6,11 @@ use quick_xml::Writer;
 use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
 use std::borrow::Cow;
 
+use units::limits::MIB;
+
 /// Maximum allowed XML request body size (10 MiB).
 /// Prevents XML bomb / entity expansion memory exhaustion.
-const MAX_XML_BODY_SIZE: usize = 10 * 1024 * 1024;
+const MAX_XML_BODY_SIZE: usize = 10 * MIB;
 
 pub fn escape_xml(s: &str) -> Cow<'_, str> {
     if !s.contains(['&', '<', '>', '"', '\'']) {

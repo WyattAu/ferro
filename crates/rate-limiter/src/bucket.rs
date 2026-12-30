@@ -4,6 +4,8 @@ use std::time::Duration;
 use parking_lot::RwLock;
 use throttle_kit::{InMemoryBackend, Quota, RateLimitBackend as _};
 
+use units::time::SECS_PER_DAY;
+
 use crate::{RateLimitError, RateLimitResult, RateLimiter, convert_result};
 
 /// Token-bucket rate limiter backed by throttle-kit's GCRA implementation.
@@ -18,7 +20,7 @@ pub struct TokenBucketLimiter {
 impl TokenBucketLimiter {
     pub fn new(max_tokens: u32, refill_rate: u32, refill_interval: Duration) -> Self {
         let interval = if refill_rate == 0 || refill_interval.is_zero() {
-            Duration::from_secs(365 * 24 * 3600)
+            Duration::from_secs(365 * SECS_PER_DAY)
         } else {
             refill_interval / refill_rate
         };

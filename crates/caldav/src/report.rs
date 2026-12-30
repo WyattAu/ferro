@@ -4,7 +4,9 @@ use quick_xml::events::Event;
 use crate::calendar::{Calendar, CalendarItem};
 use crate::error::{CalDavError, Result};
 
-const MAX_XML_BODY_SIZE: usize = 10 * 1024 * 1024;
+use units::limits::MIB;
+
+const MAX_XML_BODY_SIZE: usize = 10 * MIB;
 
 #[derive(Debug, Clone)]
 pub enum ReportType {

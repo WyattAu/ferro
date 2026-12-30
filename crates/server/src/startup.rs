@@ -1016,7 +1016,7 @@ pub fn spawn_daemons(state: &AppState, cli: &Cli, shutdown_token: &CancellationT
         Some(d) => d,
         None => {
             tracing::warn!("Invalid trash TTL, using 30 days");
-            std::time::Duration::from_secs(30 * 24 * 3600)
+            std::time::Duration::from_secs(30 * units::time::SECS_PER_DAY)
         }
     };
 
@@ -1024,7 +1024,7 @@ pub fn spawn_daemons(state: &AppState, cli: &Cli, shutdown_token: &CancellationT
         let trash_state = state.clone();
         let trash_cancel = shutdown_token.clone();
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(std::time::Duration::from_secs(3600));
+            let mut interval = tokio::time::interval(std::time::Duration::from_secs(units::time::SECS_PER_HOUR));
             loop {
                 tokio::select! {
                     _ = interval.tick() => {
@@ -1081,7 +1081,7 @@ pub fn spawn_daemons(state: &AppState, cli: &Cli, shutdown_token: &CancellationT
             loop {
                 let sleep_dur = (next - chrono::Utc::now())
                     .to_std()
-                    .unwrap_or(std::time::Duration::from_secs(3600));
+                    .unwrap_or(std::time::Duration::from_secs(units::time::SECS_PER_HOUR));
                 tokio::select! {
                     _ = tokio::time::sleep(sleep_dur) => {
                         let timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S").to_string();

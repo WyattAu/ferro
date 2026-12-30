@@ -1,5 +1,7 @@
 //! Shared formatting utilities.
 
+use units::bytes::{GIB, KIB, MIB, TIB};
+
 /// Format a byte count into a human-readable string.
 ///
 /// Uses binary prefixes (KiB, MiB, GiB, TiB) but labels them as
@@ -7,21 +9,16 @@
 /// convention across the codebase.
 #[must_use]
 pub fn format_size(bytes: u64) -> String {
-    const KB: u64 = 1024;
-    const MB: u64 = 1024 * KB;
-    const GB: u64 = 1024 * MB;
-    const TB: u64 = 1024 * GB;
-
-    if bytes < KB {
+    if bytes < KIB {
         format!("{bytes} B")
-    } else if bytes < MB {
-        format!("{:.1} KB", bytes as f64 / KB as f64)
-    } else if bytes < GB {
-        format!("{:.1} MB", bytes as f64 / MB as f64)
-    } else if bytes < TB {
-        format!("{:.1} GB", bytes as f64 / GB as f64)
+    } else if bytes < MIB {
+        format!("{:.1} KB", bytes as f64 / KIB as f64)
+    } else if bytes < GIB {
+        format!("{:.1} MB", bytes as f64 / MIB as f64)
+    } else if bytes < TIB {
+        format!("{:.1} GB", bytes as f64 / GIB as f64)
     } else {
-        format!("{:.1} TB", bytes as f64 / TB as f64)
+        format!("{:.1} TB", bytes as f64 / TIB as f64)
     }
 }
 

@@ -24,7 +24,7 @@ use super::types::*;
 
 /// Configuration for the sync engine.
 /// Files at or above this size use content-addressed block upload.
-const BLOCK_SYNC_MIN_SIZE: usize = 8 * 1024 * 1024;
+const BLOCK_SYNC_MIN_SIZE: usize = 8 * units::limits::MIB;
 
 #[derive(Debug, Clone)]
 pub struct SyncConfig {
@@ -601,7 +601,7 @@ impl SyncEngine {
     /// ones, then ask the server to assemble the file.
     async fn upload_file_blocks(&self, relative_path: &str, data: &[u8]) -> Result<bool> {
         use sha2::{Digest, Sha256};
-        const BLOCK: usize = 64 * 1024;
+        const BLOCK: usize = 64 * units::limits::KIB;
 
         if data.len() < BLOCK {
             return Ok(false);

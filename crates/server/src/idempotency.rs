@@ -2,8 +2,10 @@ use dashmap::DashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use units::time::SECS_PER_HOUR;
+
 const MAX_CACHE_ENTRIES: usize = 100_000;
-const DEFAULT_TTL: Duration = Duration::from_secs(3600);
+const DEFAULT_TTL: Duration = Duration::from_secs(SECS_PER_HOUR);
 
 #[derive(Debug, Clone)]
 pub struct IdempotentResponse {

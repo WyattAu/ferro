@@ -4,6 +4,8 @@ use std::time::Duration;
 use parking_lot::RwLock;
 use throttle_kit::{InMemoryBackend, Quota, RateLimitBackend as _};
 
+use units::time::SECS_PER_DAY;
+
 use crate::{RateLimitError, RateLimitResult, RateLimiter, convert_result};
 
 /// Sliding-window rate limiter backed by throttle-kit's GCRA implementation.
@@ -18,7 +20,7 @@ pub struct SlidingWindowLimiter {
 impl SlidingWindowLimiter {
     pub fn new(max_requests: u32, window: Duration) -> Self {
         let interval = if max_requests == 0 || window.is_zero() {
-            Duration::from_secs(365 * 24 * 3600)
+            Duration::from_secs(365 * SECS_PER_DAY)
         } else {
             window / max_requests
         };

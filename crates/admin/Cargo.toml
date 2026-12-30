@@ -11,6 +11,7 @@ description = "Ferro server administration panel"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+units-kit.workspace = true
 leptos = { workspace = true }
 leptos_router = { version = "0.8" }
 serde = { workspace = true, features = ["derive"] }

@@ -16,8 +16,10 @@ use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
 use sha2::{Digest, Sha256};
 
+use units::limits::KIB;
+
 /// Payload chunk size (age v1 / Tink: 64 KiB).
-pub const CHUNK_SIZE: usize = 64 * 1024;
+pub const CHUNK_SIZE: usize = 64 * KIB;
 
 /// Container magic.
 pub const MAGIC: &[u8; 12] = b"FERROSTREAM1";

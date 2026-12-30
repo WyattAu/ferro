@@ -84,6 +84,7 @@ rust-version = "1.92"
 [workspace.dependencies]
 # Shared crates
 breaker = { version = "1" }
+units-kit = { version = "0.2" }
 throttle-kit = { version = "0.4" }
 mailkit = { version = "0.2" }
 cryptkit = { version = "0.1" }

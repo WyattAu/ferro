@@ -1,12 +1,14 @@
 use leptos::prelude::*;
 
+use units::time::{SECS_PER_DAY, SECS_PER_HOUR, SECS_PER_MINUTE};
+
 use crate::api::{AdminConnectionConfig, ApiState};
 
 pub fn format_uptime(seconds: u64) -> String {
-    let days = seconds / 86400;
-    let hours = (seconds % 86400) / 3600;
-    let minutes = (seconds % 3600) / 60;
-    let secs = seconds % 60;
+    let days = seconds / SECS_PER_DAY;
+    let hours = (seconds % SECS_PER_DAY) / SECS_PER_HOUR;
+    let minutes = (seconds % SECS_PER_HOUR) / SECS_PER_MINUTE;
+    let secs = seconds % SECS_PER_MINUTE;
     if days > 0 {
         format!("{}d {}h {}m", days, hours, minutes)
     } else if hours > 0 {

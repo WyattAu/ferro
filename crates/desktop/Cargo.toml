@@ -63,6 +63,7 @@ sync = [
 ]
 
 [dependencies]
+units-kit.workspace = true
 tauri = { version = "2", features = ["tray-icon", "devtools"], optional = true }
 tauri-plugin-shell = { version = "2", optional = true }
 tauri-plugin-dialog = { version = "2", optional = true }

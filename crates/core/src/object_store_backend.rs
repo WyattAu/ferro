@@ -10,10 +10,12 @@ use object_store::path::Path as ObjPath;
 use std::sync::Arc;
 use tracing::debug;
 
+use units::limits::MIB;
+
 /// Minimum size (bytes) to use multipart upload.
-pub const MULTIPART_THRESHOLD: usize = 10 * 1024 * 1024; // 10 MB
+pub const MULTIPART_THRESHOLD: usize = 10 * MIB; // 10 MB
 /// Chunk size for multipart uploads (5 MB).
-pub const MULTIPART_CHUNK_SIZE: usize = 5 * 1024 * 1024;
+pub const MULTIPART_CHUNK_SIZE: usize = 5 * MIB;
 
 /// Storage engine backed by an `object_store` implementation (S3, GCS, Azure, local).
 pub struct ObjectStoreStorageEngine {

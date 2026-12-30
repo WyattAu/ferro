@@ -22,7 +22,7 @@ fn fed_state<S: FederationStateProvider>(s: &S) -> FederationState {
         external_url: s.external_url().to_string(),
         federation_secret: s.federation_secret().to_string(),
         replay: std::sync::Arc::new(std::sync::Mutex::new(webhookkit::ReplayGuard::new(
-            std::time::Duration::from_secs(3600),
+            std::time::Duration::from_secs(units::time::SECS_PER_HOUR),
         ))),
     }
 }

@@ -36,7 +36,7 @@ pub trait RaftTransport: Send + Sync {
     async fn stop(&self) -> Result<(), DistributedError>;
 }
 
-const MAX_MESSAGE_SIZE: usize = 64 * 1024 * 1024;
+const MAX_MESSAGE_SIZE: usize = 64 * units::limits::MIB;
 
 pub fn encode_frame(msg: &RaftMessage) -> Result<Vec<u8>, DistributedError> {
     let payload = serde_json::to_vec(msg).map_err(|e| DistributedError::EncodingFailed { reason: e.to_string() })?;

@@ -3184,6 +3184,7 @@ dependencies = [
  "leptos_router",
  "serde",
  "serde_json",
+ "units-kit",
  "wasm-bindgen",
  "wasm-bindgen-test",
  "web-sys",
@@ -3303,6 +3304,7 @@ dependencies = [
  "quick-xml 0.41.0",
  "thiserror 2.0.21",
  "tokio",
+ "units-kit",
 ]
 
 [[package]]
@@ -3377,6 +3379,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "units-kit",
  "uuid",
  "validkit",
  "zeroize",
@@ -3415,6 +3418,7 @@ dependencies = [
  "tokio-test",
  "tokio-util",
  "tracing",
+ "units-kit",
  "url",
  "uuid",
  "wasmtime",
@@ -3434,6 +3438,7 @@ dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "tokio",
+ "units-kit",
 ]
 
 [[package]]
@@ -3499,6 +3504,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "units-kit",
  "urlencoding",
  "walkdir",
  "webkit2gtk",
@@ -3523,6 +3529,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "units-kit",
 ]
 
 [[package]]
@@ -3741,6 +3748,7 @@ dependencies = [
  "thiserror 2.0.21",
  "throttle-kit",
  "tokio",
+ "units-kit",
 ]
 
 [[package]]
@@ -3868,6 +3876,7 @@ dependencies = [
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
+ "units-kit",
  "utoipa",
  "utoipa-swagger-ui",
  "uuid",
@@ -3944,6 +3953,7 @@ dependencies = [
  "sha2 0.11.1",
  "tokio-util",
  "tracing",
+ "units-kit",
  "url",
  "utoipa",
  "uuid",
@@ -4097,6 +4107,7 @@ version = "3.0.0"
 dependencies = [
  "axum",
  "ferro-server-activitypub",
+ "units-kit",
  "webhookkit",
 ]
 
@@ -4112,6 +4123,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+ "units-kit",
  "uuid",
  "zeroize",
 ]
@@ -4150,6 +4162,7 @@ dependencies = [
  "sqlx",
  "tokio",
  "tracing",
+ "units-kit",
  "uuid",
  "webhookkit",
  "zeroize",
@@ -4397,6 +4410,7 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
+ "units-kit",
  "utoipa",
  "uuid",
 ]
@@ -4520,6 +4534,7 @@ dependencies = [
  "tokio",
  "tower 0.5.3",
  "tracing",
+ "units-kit",
 ]
 
 [[package]]
@@ -4580,6 +4595,7 @@ dependencies = [
  "bytes",
  "ferro-common",
  "quick-xml 0.41.0",
+ "units-kit",
 ]
 
 [[package]]

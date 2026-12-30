@@ -9,6 +9,7 @@ repository = "https://github.com/WyattAu/ferro"
 publish = false
 
 [dependencies]
+units-kit.workspace = true
 common = { package = "ferro-common", path = "../common" }
 ferro-core = { path = "../core", features = ["sqlite", "search"] }
 ferro-server-security = { path = "../server-security" }

@@ -9,6 +9,7 @@ repository = "https://github.com/WyattAu/ferro"
 publish = false
 
 [dependencies]
+units-kit.workspace = true
 ferro-dav = { path = "../dav" }
 axum = { workspace = true, features = ["macros"] }
 bytes = { workspace = true }

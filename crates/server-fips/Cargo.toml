@@ -9,6 +9,7 @@ repository = "https://github.com/WyattAu/ferro"
 publish = false
 
 [dependencies]
+units-kit.workspace = true
 hkdf = { workspace = true }
 rand = { workspace = true }
 sha2 = { workspace = true }

@@ -163,7 +163,13 @@ pub fn Header() -> impl IntoView {
 
     if let Some(hs) = header_state {
         Effect::new(move |_| {
-            let _ = hs.trigger_search.get();
+            let trigger = hs.trigger_search.get();
+            // Only react to increments — the counter starts at 0 and the
+            // mount run must NOT open the panel (the audit caught the
+            // search panel open-by-default on every load).
+            if trigger == 0 {
+                return;
+            }
             set_show_search.set(true);
             #[cfg(target_arch = "wasm32")]
             {

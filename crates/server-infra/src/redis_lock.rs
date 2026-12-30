@@ -8,7 +8,9 @@ use tracing::debug;
 
 use common::storage::LockManagerTrait;
 
-const DEFAULT_TIMEOUT_SECS: u32 = 86400;
+use units::time::SECS_PER_DAY;
+
+const DEFAULT_TIMEOUT_SECS: u32 = SECS_PER_DAY as u32;
 const REDIS_OP_TIMEOUT: Duration = Duration::from_secs(5);
 const KEY_PREFIX: &str = "ferro:lock";
 const TOKEN_INDEX_PREFIX: &str = "ferro:lock:token";

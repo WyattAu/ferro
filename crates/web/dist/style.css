@@ -1005,3 +1005,18 @@ button {
 #header-search-input { min-height: 34px; }
 /* brand tagline below the 12px readability floor */
 .text-label { font-size: 0.75rem; }
+/* audio player: hide on phones (no tailwind runtime — explicit rule for the
+   max-md:hidden class added in audio_player.rs) */
+@media (max-width: 767px) {
+  div.fixed.bottom-0.left-0.right-0.z-40 { display: none !important; }
+}
+/* fixed header expands over content when the search panel opens on phones —
+   make it in-flow on small screens so content always reflows below it */
+@media (max-width: 767px) {
+  header.fixed.top-0.left-0.right-0 { position: static !important; }
+  body { padding-top: 0 !important; }
+}
+/* touch-target floor for view radios (13px -> 18px on phones) */
+@media (max-width: 767px) {
+  input[type="radio"], input[type="checkbox"] { width: 18px; height: 18px; }
+}

@@ -9,6 +9,7 @@ repository = "https://github.com/WyattAu/ferro"
 publish = false
 
 [dependencies]
+units-kit.workspace = true
 common = { package = "ferro-common", path = "../common" }
 serde = { workspace = true }
 thiserror = { workspace = true }

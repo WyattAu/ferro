@@ -20,10 +20,10 @@ pub const CHUNK_TARGET_SIZE: u64 = 65_536;
 
 /// Minimum block size. Bytes below this are never a boundary test
 /// (FastCDC "cut-point skipping").
-pub const CHUNK_MIN_SIZE: u64 = 4_096;
+pub const CHUNK_MIN_SIZE: u64 = 4 * units::bytes::KIB;
 
 /// Maximum block size; a hard cut is forced at this length.
-pub const CHUNK_MAX_SIZE: u64 = 1_048_576;
+pub const CHUNK_MAX_SIZE: u64 = units::bytes::MIB;
 
 /// Rolling-hash window length in bytes.
 pub const BUZHASH_WINDOW: usize = 48;
@@ -37,13 +37,13 @@ pub const CHUNK_ALGO_FASTCDC_V1: &str = "fastcdc-v1";
 // --- FastCDC (ATC'16) — YP-DEDUP-CDC-001 revision 1.1 ----------------------
 
 /// FastCDC minimum chunk size (256 KiB).
-pub const FASTCDC_MIN_SIZE: u64 = 262_144;
+pub const FASTCDC_MIN_SIZE: u64 = 256 * units::bytes::KIB;
 
 /// FastCDC average chunk size (1 MiB) — sets the base mask.
-pub const FASTCDC_TARGET_SIZE: u64 = 1_048_576;
+pub const FASTCDC_TARGET_SIZE: u64 = units::bytes::MIB;
 
 /// FastCDC maximum chunk size (8 MiB, hard cut).
-pub const FASTCDC_MAX_SIZE: u64 = 8_388_608;
+pub const FASTCDC_MAX_SIZE: u64 = 8 * units::bytes::MIB;
 
 /// Gear hash loses contributions older than 64 bytes (64 shifts).
 pub const GEAR_WINDOW_BYTES: u64 = 64;

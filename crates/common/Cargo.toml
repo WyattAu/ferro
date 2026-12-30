@@ -17,6 +17,7 @@ targets = ["x86_64-unknown-linux-gnu"]
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
+units-kit.workspace = true
 serde = { workspace = true }
 chrono = { version = "0.4", features = ["serde"] }
 thiserror = "2"
