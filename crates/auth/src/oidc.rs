@@ -1,4 +1,4 @@
-use crate::users::UserInfo;
+use crate::users::{UserInfo, UserRole};
 use common::auth::{Claims, is_public_auth_path};
 use common::error::{FerroError, Result};
 use dashmap::DashMap;
@@ -406,7 +406,30 @@ pub async fn auth_middleware(
 
     let claims = match (&oidc, token) {
         (Some(validator), Some(t)) => match validator.validate_token(t).await {
-            Ok(claims) => claims,
+            Ok(claims) => {
+                // Mirror the simple-auth behavior: derive UserInfo from the
+                // OIDC claims so handlers that extract UserInfo (api-keys,
+                // …) work in OIDC deployments. Role from the groups claim —
+                // matches the Cedar auto-policy group (ferro-admin).
+                let role = claims.groups.as_ref().map_or(UserRole::User, |groups| {
+                    if groups.iter().any(|g| g == "ferro-admin") {
+                        UserRole::Admin
+                    } else {
+                        UserRole::User
+                    }
+                });
+                let ui = UserInfo {
+                    user_id: claims.sub.clone(),
+                    username: claims
+                        .email
+                        .clone()
+                        .or_else(|| claims.name.clone())
+                        .unwrap_or_else(|| claims.sub.clone()),
+                    role,
+                };
+                request.extensions_mut().insert(ui);
+                claims
+            }
             Err(e) => {
                 warn!("Token validation failed: {}", e);
                 return unauthorized_response("TOKEN_INVALID", "Token validation failed");
