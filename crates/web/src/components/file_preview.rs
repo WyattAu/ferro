@@ -422,15 +422,41 @@ pub fn FilePreview(file: FileEntry, on_close: Callback<()>) -> impl IntoView {
                                     <EpubPreview src=p title=n />
                                 </div>
                             }.into_any(),
-                            "pdf" => view! {
-                                <div class="w-full border border-[var(--border-default)] rounded-lg overflow-hidden">
-                                    <iframe
-                                        src={p}
-                                        class="w-full h-[70vh]"
-                                        title={n}
-                                    ></iframe>
-                                </div>
-                            }.into_any(),
+                            "pdf" => {
+                                // The iframe can't send the Bearer header —
+                                // fetch the bytes authed and open the blob
+                                // URL (the browser's native PDF viewer).
+                                let path_for_pdf = p.clone();
+                                spawn_local(async move {
+                                    match crate::api::download_file(&path_for_pdf).await {
+                                        Ok(bytes) => {
+                                            let parts = js_sys::Array::new();
+                                            parts.push(&js_sys::Uint8Array::from(&bytes[..]));
+                                            let blob = web_sys::Blob::new_with_options(
+                                                &parts,
+                                                Some("application/pdf"),
+                                            );
+                                            let url = web_sys::Url::create_object_url(&blob)
+                                                .expect("object URL");
+                                            let window = web_sys::window().expect("no window");
+                                            let _ = window.open_with_url(&url);
+                                        }
+                                        Err(e) => {
+                                            web_sys::console::error_1(
+                                                &format!("pdf fetch: {e}").into(),
+                                            );
+                                        }
+                                    }
+                                });
+                                view! {
+                                    <div class="flex flex-col items-center justify-center py-12">
+                                        <div class="animate-pulse text-[var(--text-tertiary)]">
+                                            {t!("preview.loading")}
+                                        </div>
+                                    </div>
+                                }
+                                .into_any()
+                            }
                             _ => view! {
                                 <div class="flex flex-col items-center justify-center py-12 text-center">
                                     <svg class="w-16 h-16 text-[var(--text-tertiary)] mb-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">

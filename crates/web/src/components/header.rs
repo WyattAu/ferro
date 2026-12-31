@@ -329,7 +329,7 @@ pub fn Header() -> impl IntoView {
 
     view! {
         <a href="#main-content" class="skip-link">{t!("nav.skip_to_content")}</a>
-        <header class="fixed top-0 left-0 right-0 w-full z-30 surface border-b px-2 sm:px-6 py-1.5 sm:py-3 shadow-concrete">
+        <header class="sticky top-0 left-0 right-0 w-full z-30 surface border-b px-2 sm:px-6 py-1.5 sm:py-3 shadow-concrete">
             <div class="flex items-center justify-between max-w-7xl mx-auto">
                 <div class="flex items-center gap-3">
                     <A href="/" attr:class="flex items-center gap-3 no-underline">

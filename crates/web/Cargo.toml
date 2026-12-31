@@ -11,6 +11,12 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = []
+# Gates the apps-suite navigation entries (chat/photos/mail/whiteboard);
+# default builds filter them out of the nav until the apps land.
+apps-suite = []
+
 [dependencies]
 ferro-common = { path = "../common" }
 crdts-kit = { version = "0.1", features = ["serde", "wasm"] }

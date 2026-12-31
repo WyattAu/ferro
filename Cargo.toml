@@ -126,4 +126,5 @@ codegen-units = 1
 strip = true
 panic = "abort"
 
-
+[patch.crates-io]
+units-kit = { path = "/home/wyatt/dev/src/github.com/WyattAu/units-kit/crates/units-kit" }
