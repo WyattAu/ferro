@@ -73,7 +73,17 @@ declaration expires when any gate regresses.
 
 | Date | Probe | Result | Notes |
 |------|-------|--------|-------|
-| 2026-12-29 (pm) | v2 on 3f907de7 | **14/14 PASS** (F9 added; F1 clean this run) | Deployment = the unified build (security fix + mobile fixes + scoping). R6 soak restarted with the deploy — verdict 11:52 Dec 30. P3 0.64s (settled). One unexplained docker daemon restart 02:17:58 (all containers bounced; no data impact; cause unidentified — watch for recurrence). |
+| 2026-12-29 (pm) | v2 on 3f907de7 | **14/14 PASS** (F9 added; F1 clean this run) | Deployment = the unified build (security fix + mobile fixes + scoping). R6 VERDICT (2026-12-30/31): **PASS with a structural caveat** — 0 container
+crashes across the window; RSS returns to baseline after every load
+(119 idle → 853 peak (import) → 139-240 settled = no leak signature).
+CAVEAT: the continuous-24h requirement is blocked by the HOST: the R730
+hard-killed itself 6 times in 3.5 days (the previous boot's journal ends
+mid-activity with no shutdown sequence; no panic — panic=0; no watchdog;
+the iDRAC SEL is FULL so the hardware-event visibility is lost since
+Dec 11; the PERC battery #0x68 FAILED Dec 11). Each host reboot bounces
+all VMs/containers. OPERATOR: the iDRAC console session (SEL clear +
+Lifecycle Log review + PERC battery replacement) is the remaining gate
+for a clean soak. P3 0.64s (settled). One unexplained docker daemon restart 02:17:58 (all containers bounced; no data impact; cause unidentified — watch for recurrence). |
 | 2026-12-29 | v1 (+F9, LAN vantage) | **14/14 gates green** (F1 10/10 p95=0.34s LAN; F8 sqlite-integrity evidence; F9 render at both viewports; P3 0.64s; R1 smoke 22/23→clean from LAN; R2 first estate snapshot ef5630b8 + ocis-recovered 0b93544a; R3 B2 services01 repo live, 4 snapshots; R4/R5 evidenced; R6 soak restarted 09:24 Dec 28 — verdict 09:24 Dec 29) | Q3/Q5 PASS; Q4: 9,404 files imported sha1-verified, spot-check 4/4 unique byte-identical; Q1/Q6 evidenced. Structural fix raised: traefik 256M→1G, ferro 1G→2G (the cgroup OOMs caused the estate flap). Crawler contained: CF WAF (archives + no-UA), traefik archive-guard, 10/20 rate cap, the failing mirror sync disabled. |
 | 2026-12-27 | v1 | **13/13 PASS** (F1–F7, P1/P2/P4/P5, S1/S3) | F8 separately evidenced: graceful restart, file count 13251 unchanged, sqlite integrity ok with WAL replay (38/38 tables). R2: first estate snapshot ef5630b8 proven + ocis-recovered snapshot 0b93544a (12.5 GiB); R3 armed (B2 services01 repo initialized, nightly copy from 04:33); R4 evidenced (healthcheck observed failing during bad deploys); R5 evidenced (tag rollback exercised twice); R6 soak in flight (RSS 119→508→853 MiB under active use — soak will judge). Q3+Q5 PASS (3 viewports, 0 unlabeled controls); Q1 evidenced (all deploys unattended); Q6 evidenced (all admin ops via API/CLI). Q4 data landed: ocis recovery 11,726 files sha1-verified + 9,404 files / 4,571 MiB imported into ferro, 0 failures — final placement into wyatt's account = UI move. |
 | 2026-12-26 | v0 (ad-hoc e2e scripts) | infra+auth chain verified | pre-contract baseline; product bugs found+fixed: group-context drop (0bd4de6f), plain-user DAV lockout (0dcd6959) |
